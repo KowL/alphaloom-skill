@@ -1,0 +1,25 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-07-09/server.schema.json",
+  "name": "com.alphaloomlab/alphaloom-mcp",
+  "description": "Remote Streamable HTTP MCP server for objective A-share short-term market review, call auction expectation comparison, consecutive-board ladder, and sentiment statistics.",
+  "version": "0.1.0",
+  "websiteUrl": "https://www.alphaloomlab.com/mcp",
+  "repository": {
+    "url": "https://github.com/YOUR_GITHUB_OWNER/alphaloom-skill",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "transport_type": "streamable-http",
+      "url": "https://www.alphaloomlab.com/api/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer API key (format: Bearer al_xxx). Generate at https://www.alphaloomlab.com/mcp.",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
