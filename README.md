@@ -3,7 +3,7 @@
 [![GitHub License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![MCP Remote](https://img.shields.io/badge/MCP-Streamable%20HTTP-0f766e.svg)](https://www.alphaloomlab.com/mcp)
 [![Python 3.8+](https://img.shields.io/badge/python-3.8%2B-3776ab.svg)](scripts/alphaloom_client.py)
-[![GitHub Stars](https://img.shields.io/github/stars/YOUR_GITHUB_OWNER/alphaloom-skill?style=social)](https://github.com/YOUR_GITHUB_OWNER/alphaloom-skill)
+[![GitHub Stars](https://img.shields.io/github/stars/KowL/alphaloom-skill?style=social)](https://github.com/KowL/alphaloom-skill)
 
 [中文文档](README.zh-CN.md) | **English**
 
@@ -129,4 +129,4 @@ alphaloom-skill/
 
 ## License
 
-This repository is licensed under the [MIT License](LICENSE). Replace `YOUR_GITHUB_OWNER` and `<YOUR_CONTACT_OR_ORG>` placeholders before publishing to GitHub or submitting `server.json` to the Official MCP Registry.
+This repository is licensed under the [MIT License](LICENSE). Replace `KowL` and `<YOUR_CONTACT_OR_ORG>` placeholders before publishing to GitHub or submitting `server.json` to the Official MCP Registry.

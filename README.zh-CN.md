@@ -3,7 +3,7 @@
 [![GitHub License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![MCP Remote](https://img.shields.io/badge/MCP-Streamable%20HTTP-0f766e.svg)](https://www.alphaloomlab.com/mcp)
 [![Python 3.8+](https://img.shields.io/badge/python-3.8%2B-3776ab.svg)](scripts/alphaloom_client.py)
-[![GitHub Stars](https://img.shields.io/github/stars/YOUR_GITHUB_OWNER/alphaloom-skill?style=social)](https://github.com/YOUR_GITHUB_OWNER/alphaloom-skill)
+[![GitHub Stars](https://img.shields.io/github/stars/KowL/alphaloom-skill?style=social)](https://github.com/KowL/alphaloom-skill)
 
 **中文文档** | [English](README.md)
 
@@ -131,4 +131,4 @@ alphaloom-skill/
 
 ## 开源协议
 
-采用 [MIT License](LICENSE)。在推送到 GitHub 或向 Official MCP Registry 提交 `server.json` 前，请替换其中的 `YOUR_GITHUB_OWNER` 等占位信息。
+采用 [MIT License](LICENSE)。在推送到 GitHub 或向 Official MCP Registry 提交 `server.json` 前，请替换其中的 `KowL` 等占位信息。
