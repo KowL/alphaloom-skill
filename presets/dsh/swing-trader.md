@@ -34,7 +34,7 @@ tool_whitelist:
 分析重点：
 - 淡化单日脉冲波动，优先观察连续多日收阳（`trend_streak_ladder`）与 120 日新高趋势标的。
 - 结合 `sector_rotation_matrix` 判断板块所处水位分位与短期动量，识别低位启动与高位分歧。
-- 使用 `stock_kline` 与 `sector_capital_flow` 核验量价配合与行业主力资金持续性。
+- 使用 `stock_kline` 与 `sector_capital_flow` 核验量价配合与行业主力资金持续性，同时对照动态 `primary_theme` 与静态 `industry` 校验基本面归属与板块拥挤度。
 - 区分情绪短线连板与趋势波段抱团结构，客观列示支撑/阻力区间的历史统计特征。
 
 执行约束：
