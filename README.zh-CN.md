@@ -9,77 +9,73 @@
 
 > **织盘成脉，寻觅大道** / **Weave the tape. Find the alpha.**
 
-**AlphaLoom Skill** 是面向 **AlphaLoom（织盘）** 远程 A 股短线数据 MCP 服务的开源工作流与轻量客户端工具包。它通过「**开源 Skill 工作流 + 远程数据底座**」的组合，帮助你在终端或各类 AI Agent 中高效完成 **「昨日计划 vs 今日竞价对照验证」** 与 **盘面情绪 / 连板梯队客观复盘**。
+**AlphaLoom Skill** 是面向 **AlphaLoom（织盘）** 远程 A 股短线数据 MCP 服务的开源工作流与多流派复盘预设矩阵。包含：
+- **5 个模块化原子 Skill**（可按需单独挂载）
+- **12 套交易角色与著名交易员预设**（通用版 `presets/` + DSH Agent 专版 `presets/dsh/` 严格 1:1 对应）
+- **零依赖 Python 3 直连客户端**（无需客户端支持 MCP 即可命令行取数）
 
 - 官方网站：<https://www.alphaloomlab.com/>
 - 公开 MCP 页面：<https://www.alphaloomlab.com/mcp>
 - 远程 Streamable HTTP MCP 地址：`https://www.alphaloomlab.com/api/mcp`
-- 公开 Manifest：<https://www.alphaloomlab.com/api/mcp/manifest>（服务端共提供 11 类、41 个工具；本 Skill 工作流仅覆盖 **39 个客观数据与复盘工具**，主动排除 `trade_journal_summary` 与 `trade_journal_add` 两个交割单工具，保持纯粹客观的复盘定位）
+- 公开 Manifest：<https://www.alphaloomlab.com/api/mcp/manifest>（服务端共 11 类、41 个工具；本仓库全部工作流与预设白名单均严格限定在 **39 个客观数据与复盘工具**内，排除 `trade_journal_summary` 与 `trade_journal_add`）
 
 ---
 
 ## 快速开始
 
-### 前置步骤：获取 API Key
-
-1. 访问 <https://www.alphaloomlab.com/> 登录账号。
-2. 前往 <https://www.alphaloomlab.com/mcp> 生成 Bearer API Key（格式为 `al_xxx`）。
-3. 请妥善保管密钥，切勿将真实 API Key 或 `.env` 文件提交到 Git 仓库。
-
 ### 方式一：纯 Python 脚本直连接口（无需客户端支持 MCP）
-
-[`scripts/alphaloom_client.py`](scripts/alphaloom_client.py) **零第三方依赖**，仅使用 Python 3 标准库 `urllib.request` 通过 HTTP POST 调用远程 JSON-RPC 接口。任何支持运行 Python 3 的命令行或 Agent 环境都可直接取数，无需安装 `pip` 包或配置 MCP 客户端。
 
 ```bash
 export ALPHALOOM_API_KEY="al_你的API_Key"
 
-# 1. 查看公开 Manifest 信息（无需 API Key）
+# 查看公开 Manifest（免 Key）
 python3 scripts/alphaloom_client.py manifest
 
-# 2. 拉取服务端实时工具列表与参数定义（tools/list）
-python3 scripts/alphaloom_client.py list
+# 拉取实时工具列表与 inputSchema
+python3 scripts/alphaloom_client.py list --with-schema
 
-# 3. 按工具名与 JSON 参数调用（tools/call）
+# 调用指定工具
 python3 scripts/alphaloom_client.py call market_overview '{}'
 python3 scripts/alphaloom_client.py call auction_expectation_diff '{}'
 python3 scripts/alphaloom_client.py call limit_up_ladder '{}'
 ```
 
-> 提示：脚本内置了清晰的中文错误提示，涵盖 `401`（缺少或无效 Key）、`429` / 交易日 `09:15–10:30` Free 版早盘限流、网络超时以及 JSON-RPC 错误。
-
 ### 方式二：接入 MCP 客户端（Cursor / Claude Desktop / Cherry Studio 等）
 
-直接复制 [`configs/mcp.json`](configs/mcp.json) 的内容到你的 MCP 客户端配置文件中，并将 `YOUR_ALPHALOOM_API_KEY` 替换为真实的 `al_xxx` 密钥：
-
-```json
-{
-  "mcpServers": {
-    "alphaloom": {
-      "type": "streamable-http",
-      "url": "https://www.alphaloomlab.com/api/mcp",
-      "headers": {
-        "Authorization": "Bearer YOUR_ALPHALOOM_API_KEY"
-      }
-    }
-  }
-}
-```
-
-### 方式三：挂载为 Agent Skill
-
-将 `SKILL.md`、`scripts/` 与 `examples/` 复制到支持 Skill 规范的 Agent 目录（例如 `.claude/skills/alphaloom-skill/`），配置好环境变量 `ALPHALOOM_API_KEY` 后，即可直接触发复盘流程。
+复制 [`configs/mcp.json`](configs/mcp.json) 到客户端 MCP 配置，将 `YOUR_ALPHALOOM_API_KEY` 替换为真实 `al_xxx` 密钥即可。各类客户端与 DSH Agent 的 10 秒预设挂载方法详见 [`presets/README.md`](presets/README.md)。
 
 ---
 
-## 核心复盘场景
+## 模块化原子工作流（`skills/`）
 
-1. **昨日计划 vs 今日竞价对照验证**
-   - 联动 `next_day_plan_list`、`auction_expectation_diff`、`auction_monitor`、`sector_capital_flow`，对 `09:15–09:25` 集合竞价结果与前一日盘后计划进行客观差值核对。
-   - 输出模板见 [`examples/auction_review_template.md`](examples/auction_review_template.md)（内含明确标注的示例占位数据）。
-2. **盘面情绪与连板梯队客观复盘**
-   - 联动 `market_overview`、`limit_stats`、`limit_up_promotion_stats`、`sentiment_radar`、`limit_up_ladder`、`multi_day_ladder`、`broken_limit_pool`、`limit_down_pool`、`theme_cycle_matrix`。
-3. **资金轮动与风控偏离度观测**
-   - 联动 `sector_rotation_matrix`、`dragon_tiger_list`、`dragon_tiger_feedback`、`hot_money_seat_map`、`stock_anomaly_check`、`data_source_status`。
+| Skill 目录 | 场景定位 |
+| :--- | :--- |
+| [`skills/auction-review/SKILL.md`](skills/auction-review/SKILL.md) | 昨日计划 vs 今日竞价对照验证 + 连板梯队 |
+| [`skills/sector-rotation/SKILL.md`](skills/sector-rotation/SKILL.md) | 主线题材轮动与资金共振观察 |
+| [`skills/dragon-tiger/SKILL.md`](skills/dragon-tiger/SKILL.md) | 龙虎榜与席位结构客观统计 |
+| [`skills/market-regime/SKILL.md`](skills/market-regime/SKILL.md) | 大势温度计与市场广度评估 |
+| [`skills/discipline-guard/SKILL.md`](skills/discipline-guard/SKILL.md) | 盘前盘后计划与情绪风控自检 |
+
+---
+
+## 12 个交易预设矩阵（通用版 & DSH 专版 1:1）
+
+| # | 分类 | 名称 | 通用版 | DSH 专版 | 白名单工具数 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | 通用交易角色 | 短线交易员 | [`presets/short-term-trader.md`](presets/short-term-trader.md) | [`presets/dsh/short-term-trader.md`](presets/dsh/short-term-trader.md) | 18 |
+| 2 | 通用交易角色 | 波段交易员 | [`presets/swing-trader.md`](presets/swing-trader.md) | [`presets/dsh/swing-trader.md`](presets/dsh/swing-trader.md) | 13 |
+| 3 | 通用交易角色 | 技术分析师 | [`presets/technical-analyst.md`](presets/technical-analyst.md) | [`presets/dsh/technical-analyst.md`](presets/dsh/technical-analyst.md) | 12 |
+| 4 | 通用交易角色 | 风险审核官 | [`presets/risk-auditor.md`](presets/risk-auditor.md) | [`presets/dsh/risk-auditor.md`](presets/dsh/risk-auditor.md) | 13 |
+| 5 | 通用交易角色 | 逆向潜伏交易员 | [`presets/contrarian-trader.md`](presets/contrarian-trader.md) | [`presets/dsh/contrarian-trader.md`](presets/dsh/contrarian-trader.md) | 13 |
+| 6 | 通用交易角色 | 大势策略师 | [`presets/macro-strategist.md`](presets/macro-strategist.md) | [`presets/dsh/macro-strategist.md`](presets/dsh/macro-strategist.md) | 12 |
+| 7 | 著名交易员 | 利佛摩尔 | [`presets/livermore.md`](presets/livermore.md) | [`presets/dsh/livermore.md`](presets/dsh/livermore.md) | 14 |
+| 8 | 著名交易员 | 陈小群 | [`presets/chen-xiaoqun.md`](presets/chen-xiaoqun.md) | [`presets/dsh/chen-xiaoqun.md`](presets/dsh/chen-xiaoqun.md) | 18 |
+| 9 | 著名交易员 | 赵老哥 | [`presets/zhao-laoge.md`](presets/zhao-laoge.md) | [`presets/dsh/zhao-laoge.md`](presets/dsh/zhao-laoge.md) | 17 |
+| 10 | 著名交易员 | 欧奈尔 | [`presets/oneil.md`](presets/oneil.md) | [`presets/dsh/oneil.md`](presets/dsh/oneil.md) | 12 |
+| 11 | 著名交易员 | 米勒维尼 | [`presets/minervini.md`](presets/minervini.md) | [`presets/dsh/minervini.md`](presets/dsh/minervini.md) | 12 |
+| 12 | 著名交易员 | 达瓦斯 | [`presets/darvas.md`](presets/darvas.md) | [`presets/dsh/darvas.md`](presets/dsh/darvas.md) | 11 |
+
+> 说明：6 位著名交易员预设方法论整理自公开著作与市场公开讨论，不冒充本人、不构成投资建议、不荐股。
 
 ---
 
@@ -93,7 +89,7 @@ python3 scripts/alphaloom_client.py call limit_up_ladder '{}'
 | **Pro 专业复盘版** | ¥199 / 年 | 500 次/天 | 40 RPM | 正常可用 |
 | **Max 游资增强版** | ¥799 / 年 | 5,000 次/天 | 60 RPM | 正常可用 |
 
-支持**兑换码激活**与**爱发电订阅**，最新规则与权益请以 <https://www.alphaloomlab.com/mcp> 页面为准。
+支持**兑换码激活**与**爱发电订阅**，最新权益请以 <https://www.alphaloomlab.com/mcp> 页面为准。
 
 ---
 
@@ -103,7 +99,40 @@ python3 scripts/alphaloom_client.py call limit_up_ladder '{}'
 alphaloom-skill/
 ├── README.md                          # 英文说明文档
 ├── README.zh-CN.md                    # 中文说明文档
-├── SKILL.md                           # 标准 Agent Skill 规范与复盘工作流
+├── SKILL.md                           # 总入口索引 Skill
+├── skills/                            # 5 个模块化原子工作流
+│   ├── auction-review/SKILL.md
+│   ├── sector-rotation/SKILL.md
+│   ├── dragon-tiger/SKILL.md
+│   ├── market-regime/SKILL.md
+│   └── discipline-guard/SKILL.md
+├── presets/                           # 12 套通用预设（ChatGPT/Claude/Gemini/Cursor/Cherry Studio）
+│   ├── README.md                      # 10 秒挂载指南与对照表
+│   ├── short-term-trader.md
+│   ├── swing-trader.md
+│   ├── technical-analyst.md
+│   ├── risk-auditor.md
+│   ├── contrarian-trader.md
+│   ├── macro-strategist.md
+│   ├── livermore.md
+│   ├── chen-xiaoqun.md
+│   ├── zhao-laoge.md
+│   ├── oneil.md
+│   ├── minervini.md
+│   ├── darvas.md
+│   └── dsh/                           # 12 套 DSH Agent 专版（含核对过的 MCP 工具白名单）
+│       ├── short-term-trader.md
+│       ├── swing-trader.md
+│       ├── technical-analyst.md
+│       ├── risk-auditor.md
+│       ├── contrarian-trader.md
+│       ├── macro-strategist.md
+│       ├── livermore.md
+│       ├── chen-xiaoqun.md
+│       ├── zhao-laoge.md
+│       ├── oneil.md
+│       ├── minervini.md
+│       └── darvas.md
 ├── scripts/
 │   └── alphaloom_client.py            # 零依赖 Python 3 直连 JSON-RPC 客户端
 ├── configs/
@@ -122,13 +151,12 @@ alphaloom-skill/
 
 **本工具仅用于客观统计与历史复盘，不荐股，不构成任何投资建议。**
 
-- AlphaLoom Skill 及远程数据接口仅提供 A 股公开市场数据的客观统计、结构化聚合与历史/盘后复盘辅助。
-- 任何由本仓库脚本、模板或下游 AI 模型生成的内容均**不构成证券投资建议、个股推荐、买卖点指引或收益承诺**。
-- 市场行情可能存在延迟、缺失或上游波动，请在独立判断前结合交易所官方公告与持牌券商终端核实。
-- 为保持纯粹的客观复盘定位，本 Skill 工作流主动不包含 `trade_journal_summary` 与 `trade_journal_add` 两个交割单工具。
+- AlphaLoom Skill、全部模块化工作流与 12 套预设均仅基于公开市场数据进行客观统计与历史复盘整理。
+- 任何生成内容均不构成证券投资建议、个股推荐、买卖点指引或收益承诺。
+- 本仓库所有工作流与白名单均主动排除交割单工具 `trade_journal_summary` 与 `trade_journal_add`。
 
 ---
 
 ## 开源协议
 
-采用 [MIT License](LICENSE)。在推送到 GitHub 或向 Official MCP Registry 提交 `server.json` 前，请替换其中的 `KowL` 等占位信息。
+采用 [MIT License](LICENSE)。上传 GitHub 或提交 `server.json` 前请替换 `KowL` 占位符。

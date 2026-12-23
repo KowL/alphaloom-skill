@@ -9,35 +9,30 @@
 
 > **Weave the tape. Find the alpha.** / **织盘成脉，寻觅大道**
 
-**AlphaLoom Skill** is an open-source review workflow and lightweight client package for the **AlphaLoom (织盘)** remote A-share short-term market data MCP service. It packages reusable agent instructions (`SKILL.md`), a zero-dependency Python 3 direct-call client, and structured review templates focused on **objective post-market plan vs. call auction verification** and **market sentiment / consecutive-board ladder reviews**.
+**AlphaLoom Skill** is an open-source review workflow package and multi-style trading preset matrix built for the **AlphaLoom (织盘)** remote A-share short-term market data MCP service:
+- **5 modular atomic skills** under `skills/` (install individually as needed)
+- **12 trading presets** (6 general trading roles + 6 famous traders), mirrored 1:1 between general `presets/` and DSH Agent `presets/dsh/` editions
+- **Zero-dependency Python 3 client** (`scripts/alphaloom_client.py`) for direct JSON-RPC access without requiring an MCP client
 
 - Website: <https://www.alphaloomlab.com/>
 - Public MCP Directory: <https://www.alphaloomlab.com/mcp>
 - Remote Streamable HTTP Endpoint: `https://www.alphaloomlab.com/api/mcp`
-- Public Manifest: <https://www.alphaloomlab.com/api/mcp/manifest> (41 tools across 11 categories; this Skill workflow strictly focuses on **39 objective data/review tools** and excludes trade-journal tools `trade_journal_summary` and `trade_journal_add`).
+- Public Manifest: <https://www.alphaloomlab.com/api/mcp/manifest> (41 tools across 11 categories; all workflows and whitelists in this repository strictly cover **39 objective review tools** and exclude `trade_journal_summary` and `trade_journal_add`).
 
 ---
 
 ## Quick Start
 
-### 1. Get an API Key
-
-1. Sign in at <https://www.alphaloomlab.com/>.
-2. Open <https://www.alphaloomlab.com/mcp> to generate your Bearer API Key (prefix `al_`).
-3. Keep your key secret—never commit `.env` or real keys to Git.
-
 ### Option A: Zero-Dependency Python Script (No MCP Client Required)
-
-Works in any terminal, CI workflow, or AI agent environment that can run Python 3—no MCP client installation or `pip install` needed.
 
 ```bash
 export ALPHALOOM_API_KEY="al_your_api_key_here"
 
-# Inspect public manifest metadata (works even without an API key)
+# Inspect public manifest metadata (no key required)
 python3 scripts/alphaloom_client.py manifest
 
-# List tools and parameter schemas returned by the remote MCP server
-python3 scripts/alphaloom_client.py list
+# Fetch live tools and inputSchema definitions
+python3 scripts/alphaloom_client.py list --with-schema
 
 # Call a tool by name with JSON arguments
 python3 scripts/alphaloom_client.py call market_overview '{}'
@@ -47,43 +42,44 @@ python3 scripts/alphaloom_client.py call limit_up_ladder '{}'
 
 ### Option B: Connect via MCP Client (Cursor / Claude Desktop / Cherry Studio)
 
-Copy [`configs/mcp.json`](configs/mcp.json) into your client's MCP configuration file and replace `YOUR_ALPHALOOM_API_KEY` with your real `al_...` key:
-
-```json
-{
-  "mcpServers": {
-    "alphaloom": {
-      "type": "streamable-http",
-      "url": "https://www.alphaloomlab.com/api/mcp",
-      "headers": {
-        "Authorization": "Bearer YOUR_ALPHALOOM_API_KEY"
-      }
-    }
-  }
-}
-```
-
-### Option C: Install as an Agent Skill
-
-Copy `SKILL.md`, `scripts/`, and `examples/` into your agent's skills directory (for example `.claude/skills/alphaloom-skill/` or your platform's custom skill folder), set `ALPHALOOM_API_KEY`, and invoke the review workflow.
+Copy [`configs/mcp.json`](configs/mcp.json) into your client's MCP configuration and replace `YOUR_ALPHALOOM_API_KEY` with your real `al_...` key. See [`presets/README.md`](presets/README.md) for 10-second mount guides across ChatGPT, Claude, Gemini, Cursor, Cherry Studio, and DSH Agent.
 
 ---
 
-## Core Workflows Covered
+## Modular Atomic Skills (`skills/`)
 
-1. **Plan vs. Call Auction Verification (`昨日计划 vs 今日竞价对照验证`)**
-   - Uses `next_day_plan_list`, `auction_expectation_diff`, `auction_monitor`, and `sector_capital_flow` to compare prior post-market expectations against `09:15–09:25` call auction prints objectively.
-   - See [`examples/auction_review_template.md`](examples/auction_review_template.md) for the output layout (sample placeholder data only).
-2. **Market Sentiment & Consecutive-Board Ladder Review**
-   - Uses `market_overview`, `limit_stats`, `limit_up_promotion_stats`, `sentiment_radar`, `limit_up_ladder`, `multi_day_ladder`, `broken_limit_pool`, `limit_down_pool`, and `theme_cycle_matrix`.
-3. **Capital Flow & Post-Market Archive**
-   - Uses `sector_rotation_matrix`, `dragon_tiger_list`, `dragon_tiger_feedback`, `hot_money_seat_map`, `stock_anomaly_check`, and `data_source_status`.
+| Skill | Focus |
+| :--- | :--- |
+| [`skills/auction-review/SKILL.md`](skills/auction-review/SKILL.md) | 昨日计划 vs 今日竞价对照验证 + 连板梯队 |
+| [`skills/sector-rotation/SKILL.md`](skills/sector-rotation/SKILL.md) | 主线题材轮动与资金共振观察 |
+| [`skills/dragon-tiger/SKILL.md`](skills/dragon-tiger/SKILL.md) | 龙虎榜与席位结构客观统计 |
+| [`skills/market-regime/SKILL.md`](skills/market-regime/SKILL.md) | 大势温度计与市场广度评估 |
+| [`skills/discipline-guard/SKILL.md`](skills/discipline-guard/SKILL.md) | 盘前盘后计划与情绪风控自检 |
+
+---
+
+## 12 Trading Presets Matrix (General & DSH 1:1)
+
+| # | Group | Name | General | DSH Edition | Whitelisted Tools |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | 通用交易角色 | 短线交易员 | [`presets/short-term-trader.md`](presets/short-term-trader.md) | [`presets/dsh/short-term-trader.md`](presets/dsh/short-term-trader.md) | 18 |
+| 2 | 通用交易角色 | 波段交易员 | [`presets/swing-trader.md`](presets/swing-trader.md) | [`presets/dsh/swing-trader.md`](presets/dsh/swing-trader.md) | 13 |
+| 3 | 通用交易角色 | 技术分析师 | [`presets/technical-analyst.md`](presets/technical-analyst.md) | [`presets/dsh/technical-analyst.md`](presets/dsh/technical-analyst.md) | 12 |
+| 4 | 通用交易角色 | 风险审核官 | [`presets/risk-auditor.md`](presets/risk-auditor.md) | [`presets/dsh/risk-auditor.md`](presets/dsh/risk-auditor.md) | 13 |
+| 5 | 通用交易角色 | 逆向潜伏交易员 | [`presets/contrarian-trader.md`](presets/contrarian-trader.md) | [`presets/dsh/contrarian-trader.md`](presets/dsh/contrarian-trader.md) | 13 |
+| 6 | 通用交易角色 | 大势策略师 | [`presets/macro-strategist.md`](presets/macro-strategist.md) | [`presets/dsh/macro-strategist.md`](presets/dsh/macro-strategist.md) | 12 |
+| 7 | 著名交易员 | 利佛摩尔 | [`presets/livermore.md`](presets/livermore.md) | [`presets/dsh/livermore.md`](presets/dsh/livermore.md) | 14 |
+| 8 | 著名交易员 | 陈小群 | [`presets/chen-xiaoqun.md`](presets/chen-xiaoqun.md) | [`presets/dsh/chen-xiaoqun.md`](presets/dsh/chen-xiaoqun.md) | 18 |
+| 9 | 著名交易员 | 赵老哥 | [`presets/zhao-laoge.md`](presets/zhao-laoge.md) | [`presets/dsh/zhao-laoge.md`](presets/dsh/zhao-laoge.md) | 17 |
+| 10 | 著名交易员 | 欧奈尔 | [`presets/oneil.md`](presets/oneil.md) | [`presets/dsh/oneil.md`](presets/dsh/oneil.md) | 12 |
+| 11 | 著名交易员 | 米勒维尼 | [`presets/minervini.md`](presets/minervini.md) | [`presets/dsh/minervini.md`](presets/dsh/minervini.md) | 12 |
+| 12 | 著名交易员 | 达瓦斯 | [`presets/darvas.md`](presets/darvas.md) | [`presets/dsh/darvas.md`](presets/dsh/darvas.md) | 11 |
+
+> Note: The 6 famous trader presets summarize methodologies from public books and discussions only; they do not impersonate real individuals, recommend stocks, or provide investment advice.
 
 ---
 
 ## Plans & Quota
-
-Quota details are sourced from the live public manifest (<https://www.alphaloomlab.com/api/mcp/manifest>):
 
 | Plan | Price | Daily Limit | Rate Limit | Trading Day 09:15–10:30 |
 | :--- | :--- | :--- | :--- | :--- |
@@ -91,7 +87,7 @@ Quota details are sourced from the live public manifest (<https://www.alphalooml
 | **Pro** | ¥199 / year | 500 requests/day | 40 RPM | Available |
 | **Max** | ¥799 / year | 5,000 requests/day | 60 RPM | Available |
 
-Redemption code activation and Aifadian (爱发电) subscription are supported. Visit <https://www.alphaloomlab.com/mcp> for the latest plan details.
+Redemption code activation and Aifadian (爱发电) subscription are supported.
 
 ---
 
@@ -101,13 +97,46 @@ Redemption code activation and Aifadian (爱发电) subscription are supported. 
 alphaloom-skill/
 ├── README.md                          # English documentation
 ├── README.zh-CN.md                    # Chinese documentation
-├── SKILL.md                           # Standard Agent Skill workflow specification
+├── SKILL.md                           # Umbrella entry skill
+├── skills/                            # 5 modular atomic skills
+│   ├── auction-review/SKILL.md
+│   ├── sector-rotation/SKILL.md
+│   ├── dragon-tiger/SKILL.md
+│   ├── market-regime/SKILL.md
+│   └── discipline-guard/SKILL.md
+├── presets/                           # 12 general presets
+│   ├── README.md                      # 10-second mount guide
+│   ├── short-term-trader.md
+│   ├── swing-trader.md
+│   ├── technical-analyst.md
+│   ├── risk-auditor.md
+│   ├── contrarian-trader.md
+│   ├── macro-strategist.md
+│   ├── livermore.md
+│   ├── chen-xiaoqun.md
+│   ├── zhao-laoge.md
+│   ├── oneil.md
+│   ├── minervini.md
+│   ├── darvas.md
+│   └── dsh/                           # 12 DSH Agent presets (1:1 parity + verified whitelists)
+│       ├── short-term-trader.md
+│       ├── swing-trader.md
+│       ├── technical-analyst.md
+│       ├── risk-auditor.md
+│       ├── contrarian-trader.md
+│       ├── macro-strategist.md
+│       ├── livermore.md
+│       ├── chen-xiaoqun.md
+│       ├── zhao-laoge.md
+│       ├── oneil.md
+│       ├── minervini.md
+│       └── darvas.md
 ├── scripts/
 │   └── alphaloom_client.py            # Zero-dependency Python 3 JSON-RPC client
 ├── configs/
-│   └── mcp.json                       # Remote Streamable HTTP MCP client config example
+│   └── mcp.json                       # Remote Streamable HTTP MCP config example
 ├── examples/
-│   └── auction_review_template.md     # Objective auction verification output template
+│   └── auction_review_template.md     # Objective auction review template (placeholder data)
 ├── server.json                        # Official MCP Registry submission draft
 ├── .env.example                       # Environment variable template
 ├── .gitignore                         # Git ignore rules
@@ -118,15 +147,8 @@ alphaloom-skill/
 
 ## Compliance & Disclaimer
 
-**Objective Statistics & Historical Review Only.**
-
-- AlphaLoom Skill and the remote AlphaLoom MCP service are designed strictly for **objective market statistics, data aggregation, and historical/post-market review**.
-- Nothing generated by this repository, its templates, or connected AI models constitutes **investment advice, stock recommendations, buy/sell signals, or profit guarantees**.
-- Market data may be delayed, incomplete, or affected by upstream source fluctuations; always cross-check with official exchange disclosures and licensed brokerage terminals before making any independent decision.
-- Trade journal tools (`trade_journal_summary` and `trade_journal_add`) are intentionally excluded from this Skill workflow to preserve its objective review positioning.
-
----
+**Objective Statistics & Historical Review Only.** AlphaLoom Skill, all modular workflows, and all 12 presets are strictly for objective market statistics and historical review—never investment advice or stock recommendations. Trade journal tools (`trade_journal_summary`, `trade_journal_add`) are excluded from all workflows and whitelists.
 
 ## License
 
-This repository is licensed under the [MIT License](LICENSE). Replace `KowL` and `<YOUR_CONTACT_OR_ORG>` placeholders before publishing to GitHub or submitting `server.json` to the Official MCP Registry.
+Licensed under the [MIT License](LICENSE). Replace `KowL` placeholders before publishing to GitHub or submitting `server.json`.
