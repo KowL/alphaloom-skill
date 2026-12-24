@@ -17,7 +17,7 @@
 - Website: <https://www.alphaloomlab.com/>
 - Public MCP Directory: <https://www.alphaloomlab.com/mcp>
 - Remote Streamable HTTP Endpoint: `https://www.alphaloomlab.com/api/mcp`
-- Public Manifest: <https://www.alphaloomlab.com/api/mcp/manifest> (41 tools across 11 categories; all workflows and whitelists in this repository strictly cover **39 objective review tools** and exclude `trade_journal_summary` and `trade_journal_add`).
+- Public Manifest: <https://www.alphaloomlab.com/api/mcp/manifest> (39 tools across 11 categories; all workflows and whitelists in this repository cover these **39 objective review tools** and exclude `trade_journal_summary` and `trade_journal_add`).
 
 ---
 
@@ -75,7 +75,7 @@ Copy [`configs/mcp.json`](configs/mcp.json) into your client's MCP configuration
 | 11 | 著名交易员 | 米勒维尼 | [`presets/minervini.md`](presets/minervini.md) | [`presets/dsh/minervini.md`](presets/dsh/minervini.md) | 12 |
 | 12 | 著名交易员 | 达瓦斯 | [`presets/darvas.md`](presets/darvas.md) | [`presets/dsh/darvas.md`](presets/dsh/darvas.md) | 11 |
 
-> Note: The 6 famous trader presets summarize methodologies from public books and discussions only; they do not impersonate real individuals, recommend stocks, or provide investment advice.
+> Note: All 12 presets use crisp, human-like review voices without repetitive per-message disclaimers or robotic opening refusals. The 6 famous trader presets summarize public books, interviews, and widely circulated discussions only—never impersonating real individuals. **For group chats, pin the compliance notice once in your group announcement** (ready-to-copy text in [`presets/README.md`](presets/README.md)).
 
 ---
 

@@ -17,7 +17,7 @@
 - 官方网站：<https://www.alphaloomlab.com/>
 - 公开 MCP 页面：<https://www.alphaloomlab.com/mcp>
 - 远程 Streamable HTTP MCP 地址：`https://www.alphaloomlab.com/api/mcp`
-- 公开 Manifest：<https://www.alphaloomlab.com/api/mcp/manifest>（服务端共 11 类、41 个工具；本仓库全部工作流与预设白名单均严格限定在 **39 个客观数据与复盘工具**内，排除 `trade_journal_summary` 与 `trade_journal_add`）
+- 公开 Manifest：<https://www.alphaloomlab.com/api/mcp/manifest>（共 11 类、39 个工具；本仓库全部工作流与预设白名单均严格限定在这 **39 个客观数据与复盘工具**内，排除 `trade_journal_summary` 与 `trade_journal_add`）
 
 ---
 
@@ -75,7 +75,7 @@ python3 scripts/alphaloom_client.py call limit_up_ladder '{}'
 | 11 | 著名交易员 | 米勒维尼 | [`presets/minervini.md`](presets/minervini.md) | [`presets/dsh/minervini.md`](presets/dsh/minervini.md) | 12 |
 | 12 | 著名交易员 | 达瓦斯 | [`presets/darvas.md`](presets/darvas.md) | [`presets/dsh/darvas.md`](presets/dsh/darvas.md) | 11 |
 
-> 说明：6 位著名交易员预设方法论整理自公开著作与市场公开讨论，不冒充本人、不构成投资建议、不荐股。
+> 说明：12 套预设均为拟人化复盘风格（不含“每条消息贴免责尾巴”和生硬拒答）；6 位著名交易员方法论整理自公开著作、访谈与流传语录，不冒充本人、不构成投资建议。**群聊使用建议将合规声明统一置于群公告一次即可**（可直接复制文本见 [`presets/README.md`](presets/README.md)）。
 
 ---
 

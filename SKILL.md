@@ -33,8 +33,6 @@ Use this Skill package for **objective, data-grounded A-share short-term reviews
 Load one of the 12 presets (6 general roles + 6 famous traders, 1:1 mirrored in `presets/` and `presets/dsh/`) depending on the review lens needed. See `presets/README.md` for 10-second mount guides.
 
 > **Parameter Safety**: Never guess unverified `inputSchema` arguments—inspect live schemas via `tools/list` before passing non-empty arguments.
->
-> **Industry vs. Active Theme Convention**: AlphaLoom preserves 1:1 static `industry` while adding 1:N dynamic `primary_theme` (`score >= 50` rank #1) and `active_themes` (`score >= 30`, top 3 with `role`/`score`/`source`/`valid_until`). Leader-focused presets prioritize `primary_theme` + `role`; swing/risk presets cross-check with static `industry` for fundamental grounding. When no active theme applies, `primary_theme` is `null` and `active_themes` is `[]` (fall back to `industry`).
 
 ---
 

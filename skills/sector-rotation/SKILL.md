@@ -20,7 +20,7 @@ description: Analyze A-share theme cycles, sector capital flows, high/low rotati
 ## 适用场景
 
 - 识别当日与近 N 日主线/次主线题材、轮动节奏与高低切象限。
-- 对比行业/概念/动态活跃题材（`active_theme`）主力资金净流向与涨停时间轴共振情况；标的级响应保留静态 `industry`，并补充动态 `primary_theme` 与 `active_themes`（含 `role` / `score` / `valid_until`）。
+- 对比行业/概念板块主力资金净流向与涨停时间轴共振情况。
 
 ## 推荐调用顺序
 
