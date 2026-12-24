@@ -1,0 +1,19 @@
+{
+  "name": "alphaloom",
+  "displayName": "AlphaLoom A-Share Review",
+  "version": "1.0.0",
+  "description": "Five objective A-share review skills with 12 trading presets and a remote MCP endpoint.",
+  "author": {
+    "name": "KowL",
+    "url": "https://github.com/KowL"
+  },
+  "homepage": "https://www.alphaloomlab.com/mcp",
+  "repository": "https://github.com/KowL/alphaloom-skill",
+  "license": "MIT",
+  "keywords": [
+    "a-share",
+    "market-review",
+    "mcp",
+    "trading-presets"
+  ]
+}

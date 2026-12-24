@@ -1,7 +1,7 @@
 {
-  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-07-09/server.schema.json",
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.alphaloomlab/alphaloom-mcp",
-  "description": "Remote Streamable HTTP MCP server for objective A-share short-term market review, call auction expectation comparison, consecutive-board ladder, and sentiment statistics.",
+  "description": "Objective A-share market reviews, auction expectations, limit-up ladders, and sentiment statistics.",
   "version": "0.1.0",
   "websiteUrl": "https://www.alphaloomlab.com/mcp",
   "repository": {
@@ -10,7 +10,7 @@
   },
   "remotes": [
     {
-      "transport_type": "streamable-http",
+      "type": "streamable-http",
       "url": "https://www.alphaloomlab.com/api/mcp",
       "headers": [
         {

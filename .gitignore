@@ -4,6 +4,9 @@
 !.env.example
 *.local
 
+# Build output
+/build/
+
 # Python
 __pycache__/
 *.py[cod]

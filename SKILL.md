@@ -14,7 +14,7 @@ Use this Skill package for **objective, data-grounded A-share short-term reviews
 1. **MCP Client**: Configure `configs/mcp.json` with your `al_xxx` Bearer API Key.
 2. **Zero-Dependency Direct Python Client**:
    ```bash
-   export ALPHALOOM_API_KEY="al_your_api_key_here"
+   export ALPHALOOM_API_KEY="al_xxx"
    python3 scripts/alphaloom_client.py manifest
    python3 scripts/alphaloom_client.py list --with-schema
    python3 scripts/alphaloom_client.py call market_overview '{}'

@@ -1,32 +1,96 @@
 # AlphaLoom Skill
 
-[![GitHub License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![MCP Remote](https://img.shields.io/badge/MCP-Streamable%20HTTP-0f766e.svg)](https://www.alphaloomlab.com/mcp)
-[![Python 3.8+](https://img.shields.io/badge/python-3.8%2B-3776ab.svg)](scripts/alphaloom_client.py)
-[![GitHub Stars](https://img.shields.io/github/stars/KowL/alphaloom-skill?style=social)](https://github.com/KowL/alphaloom-skill)
-
 [中文文档](README.zh-CN.md) | **English**
 
 > **Weave the tape. Find the alpha.** / **织盘成脉，寻觅大道**
 
-**AlphaLoom Skill** is an open-source review workflow package and multi-style trading preset matrix built for the **AlphaLoom (织盘)** remote A-share short-term market data MCP service:
-- **5 modular atomic skills** under `skills/` (install individually as needed)
-- **12 trading presets** (6 general trading roles + 6 famous traders), mirrored 1:1 between general `presets/` and DSH Agent `presets/dsh/` editions
-- **Zero-dependency Python 3 client** (`scripts/alphaloom_client.py`) for direct JSON-RPC access without requiring an MCP client
+**AlphaLoom Skill** is an open-source review workflow package and multi-style trading preset matrix built for the **AlphaLoom (织盘)** remote A-share short-term market data MCP service.
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python 3.8+](https://img.shields.io/badge/Python-3.8%2B-3776ab.svg)](scripts/alphaloom_client.py)
+[![skills.sh](https://img.shields.io/badge/skills.sh-kowl%2Falphaloom--skill-black)](https://www.skills.sh/kowl/alphaloom-skill)
+[![MCP Endpoint](https://img.shields.io/badge/MCP-Streamable%20HTTP-0f766e.svg)](https://www.alphaloomlab.com/api/mcp)
+
+![AlphaLoom Skill social preview](docs/assets/social-preview.png)
+
+- **5 modular atomic skills** under `skills/` (install individually as needed)
+- **12 trading presets** (6 general trading roles + 6 famous-trader styles), mirrored 1:1 between general `presets/` and DSH Agent `presets/dsh/` editions
+- **Zero-dependency Python 3 client** (`scripts/alphaloom_client.py`) for direct JSON-RPC access without requiring an MCP client
 - Website: <https://www.alphaloomlab.com/>
 - Public MCP Directory: <https://www.alphaloomlab.com/mcp>
 - Remote Streamable HTTP Endpoint: `https://www.alphaloomlab.com/api/mcp`
-- Public Manifest: <https://www.alphaloomlab.com/api/mcp/manifest> (39 tools across 11 categories; all workflows and whitelists in this repository cover these **39 objective review tools** and exclude `trade_journal_summary` and `trade_journal_add`).
+- Public Manifest: <https://www.alphaloomlab.com/api/mcp/manifest> (39 tools across 11 categories; all workflows and whitelists in this repository cover these **39 objective review tools** and exclude `trade_journal_summary` and `trade_journal_add`)
 
 ---
 
-## Quick Start
+## 30-Second Quick Start
+
+Install the complete package, including `skills/`, `presets/`, and `scripts/`:
+
+```bash
+npx skills add kowl/alphaloom-skill
+```
+
+Add the remote MCP server to your client and replace `al_xxx` with your key:
+
+```json
+{
+  "mcpServers": {
+    "alphaloom": {
+      "type": "http",
+      "url": "https://www.alphaloomlab.com/api/mcp",
+      "headers": {
+        "Authorization": "Bearer al_xxx"
+      }
+    }
+  }
+}
+```
+
+For Claude Code, install the same five skills and MCP configuration as a self-hosted plugin:
+
+```bash
+claude plugin marketplace add KowL/alphaloom-skill
+claude plugin install alphaloom@alphaloom-skill
+```
+
+> [!IMPORTANT]
+> The free API tier has technical limits of **50 requests/day** and **30 RPM**, and service is paused on trading days from **09:15–10:30**. For HTTP **401**, verify that `ALPHALOOM_API_KEY` is set, the `Authorization: Bearer` header is passed, and the key is active. For HTTP **429**, check the daily quota, request rate, and morning pause window before retrying.
+
+### API Key Configuration
+
+The repository root [`.mcp.json`](.mcp.json) reads `Bearer ${ALPHALOOM_API_KEY}` so no key needs to be committed:
+
+```bash
+export ALPHALOOM_API_KEY="al_xxx"
+```
+
+- **Cursor:** install the plugin and open **Plugins → Configure** to provide `ALPHALOOM_API_KEY`, or export it before launching Cursor. The plugin manifest declares this variable and loads the root `.mcp.json`.
+- **Claude Code:** export the variable in the shell that starts `claude`, or configure the equivalent environment variable in your MCP client. Restart the client after changing it.
+- **Other clients:** copy the MCP JSON above into the client's remote HTTP server settings. Use its secret field where available; do not commit a real key to project JSON.
+
+## Demo and Review Examples
+
+![Multi-preset debate and conditional scenario demo](docs/assets/demo.gif)
+
+- [Multi-preset debate: core strength or divergence?](examples/multi-preset-debate.md)
+- [Auction expectation comparison review](examples/auction-expectation-review.md)
+- [Reusable auction review template](examples/auction_review_template.md)
+
+| Group debate card 1 | Group debate card 2 |
+| :---: | :---: |
+| ![Group debate card 1](docs/assets/group-debate-1.png) | ![Group debate card 2](docs/assets/group-debate-2.png) |
+
+**Maintainer note:** upload [`docs/assets/social-preview.png`](docs/assets/social-preview.png) manually in **GitHub Settings → General → Social preview → Edit → Upload an image**. GitHub does not read this file automatically.
+
+---
+
+## Direct Client and Manual MCP Setup
 
 ### Option A: Zero-Dependency Python Script (No MCP Client Required)
 
 ```bash
-export ALPHALOOM_API_KEY="al_your_api_key_here"
+export ALPHALOOM_API_KEY="al_xxx"
 
 # Inspect public manifest metadata (no key required)
 python3 scripts/alphaloom_client.py manifest
@@ -42,7 +106,16 @@ python3 scripts/alphaloom_client.py call limit_up_ladder '{}'
 
 ### Option B: Connect via MCP Client (Cursor / Claude Desktop / Cherry Studio)
 
-Copy [`configs/mcp.json`](configs/mcp.json) into your client's MCP configuration and replace `YOUR_ALPHALOOM_API_KEY` with your real `al_...` key. See [`presets/README.md`](presets/README.md) for 10-second mount guides across ChatGPT, Claude, Gemini, Cursor, Cherry Studio, and DSH Agent.
+Copy [`configs/mcp.json`](configs/mcp.json) into your client's MCP configuration and replace `YOUR_ALPHALOOM_API_KEY` with your `al_xxx` key. See [`presets/README.md`](presets/README.md) for 10-second mount guides across ChatGPT, Claude, Gemini, Cursor, Cherry Studio, and DSH Agent.
+
+### Build a Self-Contained ClawHub Package
+
+```bash
+python3 scripts/build_clawhub.py
+python3 scripts/build_clawhub.py --out /tmp/clawhub-selftest
+```
+
+The builder copies and rewrites the umbrella skill, validates package-relative paths and frontmatter, and scans the output for local absolute paths and API-key-shaped strings. Build output is ignored by Git.
 
 ---
 
@@ -68,14 +141,14 @@ Copy [`configs/mcp.json`](configs/mcp.json) into your client's MCP configuration
 | 4 | 通用交易角色 | 风险审核官 | [`presets/risk-auditor.md`](presets/risk-auditor.md) | [`presets/dsh/risk-auditor.md`](presets/dsh/risk-auditor.md) | 13 |
 | 5 | 通用交易角色 | 逆向潜伏交易员 | [`presets/contrarian-trader.md`](presets/contrarian-trader.md) | [`presets/dsh/contrarian-trader.md`](presets/dsh/contrarian-trader.md) | 13 |
 | 6 | 通用交易角色 | 大势策略师 | [`presets/macro-strategist.md`](presets/macro-strategist.md) | [`presets/dsh/macro-strategist.md`](presets/dsh/macro-strategist.md) | 12 |
-| 7 | 著名交易员 | 利佛摩尔 | [`presets/livermore.md`](presets/livermore.md) | [`presets/dsh/livermore.md`](presets/dsh/livermore.md) | 14 |
-| 8 | 著名交易员 | 陈小群 | [`presets/chen-xiaoqun.md`](presets/chen-xiaoqun.md) | [`presets/dsh/chen-xiaoqun.md`](presets/dsh/chen-xiaoqun.md) | 18 |
-| 9 | 著名交易员 | 赵老哥 | [`presets/zhao-laoge.md`](presets/zhao-laoge.md) | [`presets/dsh/zhao-laoge.md`](presets/dsh/zhao-laoge.md) | 17 |
-| 10 | 著名交易员 | 欧奈尔 | [`presets/oneil.md`](presets/oneil.md) | [`presets/dsh/oneil.md`](presets/dsh/oneil.md) | 12 |
-| 11 | 著名交易员 | 米勒维尼 | [`presets/minervini.md`](presets/minervini.md) | [`presets/dsh/minervini.md`](presets/dsh/minervini.md) | 12 |
-| 12 | 著名交易员 | 达瓦斯 | [`presets/darvas.md`](presets/darvas.md) | [`presets/dsh/darvas.md`](presets/dsh/darvas.md) | 11 |
+| 7 | 著名交易员 | 利佛摩尔风格 | [`presets/livermore.md`](presets/livermore.md) | [`presets/dsh/livermore.md`](presets/dsh/livermore.md) | 14 |
+| 8 | 著名交易员 | 陈小群风格 | [`presets/chen-xiaoqun.md`](presets/chen-xiaoqun.md) | [`presets/dsh/chen-xiaoqun.md`](presets/dsh/chen-xiaoqun.md) | 18 |
+| 9 | 著名交易员 | 赵老哥风格 | [`presets/zhao-laoge.md`](presets/zhao-laoge.md) | [`presets/dsh/zhao-laoge.md`](presets/dsh/zhao-laoge.md) | 17 |
+| 10 | 著名交易员 | 欧奈尔风格 | [`presets/oneil.md`](presets/oneil.md) | [`presets/dsh/oneil.md`](presets/dsh/oneil.md) | 12 |
+| 11 | 著名交易员 | 米勒维尼风格 | [`presets/minervini.md`](presets/minervini.md) | [`presets/dsh/minervini.md`](presets/dsh/minervini.md) | 12 |
+| 12 | 著名交易员 | 达瓦斯风格 | [`presets/darvas.md`](presets/darvas.md) | [`presets/dsh/darvas.md`](presets/dsh/darvas.md) | 11 |
 
-> Note: All 12 presets use crisp, human-like review voices without repetitive per-message disclaimers or robotic opening refusals. The 6 famous trader presets summarize public books, interviews, and widely circulated discussions only—never impersonating real individuals. **For group chats, pin the compliance notice once in your group announcement** (ready-to-copy text in [`presets/README.md`](presets/README.md)).
+> Note: All 12 presets use crisp, human-like review voices without repetitive per-message disclaimers or robotic opening refusals. The 6 famous-trader styles summarize public books, interviews, and widely circulated discussions only—never impersonating real individuals. **For group chats, pin the compliance notice once in your group announcement** (ready-to-copy text in [`presets/README.md`](presets/README.md)).
 
 ---
 
@@ -97,7 +170,11 @@ Redemption code activation and Aifadian (爱发电) subscription are supported.
 alphaloom-skill/
 ├── README.md                          # English documentation
 ├── README.zh-CN.md                    # Chinese documentation
+├── SECURITY.md                        # Security scope and vulnerability reporting
 ├── SKILL.md                           # Umbrella entry skill
+├── .mcp.json                          # Shared remote HTTP MCP configuration
+├── .claude-plugin/                    # Claude Code plugin and marketplace manifests
+├── .cursor-plugin/                    # Cursor plugin and marketplace manifests
 ├── skills/                            # 5 modular atomic skills
 │   ├── auction-review/SKILL.md
 │   ├── sector-rotation/SKILL.md
@@ -132,11 +209,15 @@ alphaloom-skill/
 │       ├── minervini.md
 │       └── darvas.md
 ├── scripts/
-│   └── alphaloom_client.py            # Zero-dependency Python 3 JSON-RPC client
+│   ├── alphaloom_client.py            # Zero-dependency Python 3 JSON-RPC client
+│   └── build_clawhub.py               # Self-contained ClawHub package builder
 ├── configs/
-│   └── mcp.json                       # Remote Streamable HTTP MCP config example
+│   └── mcp.json                       # Manual remote MCP config example
 ├── examples/
-│   └── auction_review_template.md     # Objective auction review template (placeholder data)
+│   ├── multi-preset-debate.md         # Multi-style debate with dated market data
+│   ├── auction-expectation-review.md  # Dated auction expectation comparison
+│   └── auction_review_template.md     # Objective auction review template
+├── docs/assets/                       # Social preview, debate cards, and demo GIF
 ├── server.json                        # Official MCP Registry submission draft
 ├── .env.example                       # Environment variable template
 ├── .gitignore                         # Git ignore rules
@@ -147,8 +228,8 @@ alphaloom-skill/
 
 ## Compliance & Disclaimer
 
-**Objective Statistics & Historical Review Only.** AlphaLoom Skill, all modular workflows, and all 12 presets are strictly for objective market statistics and historical review—never investment advice or stock recommendations. Trade journal tools (`trade_journal_summary`, `trade_journal_add`) are excluded from all workflows and whitelists.
+**Objective Statistics & Historical Review Only.** AlphaLoom Skill, all modular workflows, and all 12 presets are strictly for objective market statistics and historical review—never investment advice or stock recommendations. Trade journal tools (`trade_journal_summary`, `trade_journal_add`) are excluded from all workflows and whitelists. See [`SECURITY.md`](SECURITY.md) for the read-only scope, client network behavior, key handling, and vulnerability reporting.
 
 ## License
 
-Licensed under the [MIT License](LICENSE). Replace `KowL` placeholders before publishing to GitHub or submitting `server.json`.
+Licensed under the [MIT License](LICENSE).

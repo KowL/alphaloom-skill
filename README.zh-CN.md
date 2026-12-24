@@ -1,19 +1,21 @@
 # AlphaLoom Skill（织盘）
 
-[![GitHub License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![MCP Remote](https://img.shields.io/badge/MCP-Streamable%20HTTP-0f766e.svg)](https://www.alphaloomlab.com/mcp)
-[![Python 3.8+](https://img.shields.io/badge/python-3.8%2B-3776ab.svg)](scripts/alphaloom_client.py)
-[![GitHub Stars](https://img.shields.io/github/stars/KowL/alphaloom-skill?style=social)](https://github.com/KowL/alphaloom-skill)
-
 **中文文档** | [English](README.md)
 
 > **织盘成脉，寻觅大道** / **Weave the tape. Find the alpha.**
 
-**AlphaLoom Skill** 是面向 **AlphaLoom（织盘）** 远程 A 股短线数据 MCP 服务的开源工作流与多流派复盘预设矩阵。包含：
-- **5 个模块化原子 Skill**（可按需单独挂载）
-- **12 套交易角色与著名交易员预设**（通用版 `presets/` + DSH Agent 专版 `presets/dsh/` 严格 1:1 对应）
-- **零依赖 Python 3 直连客户端**（无需客户端支持 MCP 即可命令行取数）
+**AlphaLoom Skill** 是面向 **AlphaLoom（织盘）** 远程 A 股短线数据 MCP 服务的开源工作流与多流派复盘预设矩阵。
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python 3.8+](https://img.shields.io/badge/Python-3.8%2B-3776ab.svg)](scripts/alphaloom_client.py)
+[![skills.sh](https://img.shields.io/badge/skills.sh-kowl%2Falphaloom--skill-black)](https://www.skills.sh/kowl/alphaloom-skill)
+[![MCP Endpoint](https://img.shields.io/badge/MCP-Streamable%20HTTP-0f766e.svg)](https://www.alphaloomlab.com/api/mcp)
+
+![AlphaLoom Skill Social Preview 封面](docs/assets/social-preview.png)
+
+- **5 个模块化原子 Skill**（可按需单独挂载）
+- **12 套交易角色与著名交易员风格预设**（通用版 `presets/` + DSH Agent 专版 `presets/dsh/` 严格 1:1 对应）
+- **零依赖 Python 3 直连客户端**（无需客户端支持 MCP 即可命令行取数）
 - 官方网站：<https://www.alphaloomlab.com/>
 - 公开 MCP 页面：<https://www.alphaloomlab.com/mcp>
 - 远程 Streamable HTTP MCP 地址：`https://www.alphaloomlab.com/api/mcp`
@@ -21,12 +23,74 @@
 
 ---
 
-## 快速开始
+## 30 秒快速开始
+
+一条命令安装完整包，会将 `skills/`、`presets/`、`scripts/` 一起安装到本地：
+
+```bash
+npx skills add kowl/alphaloom-skill
+```
+
+在客户端中添加远程 MCP 配置，并将 `al_xxx` 替换为你的密钥：
+
+```json
+{
+  "mcpServers": {
+    "alphaloom": {
+      "type": "http",
+      "url": "https://www.alphaloomlab.com/api/mcp",
+      "headers": {
+        "Authorization": "Bearer al_xxx"
+      }
+    }
+  }
+}
+```
+
+Claude Code 也可通过自托管插件一次安装相同的 5 个 Skill 与 MCP 配置：
+
+```bash
+claude plugin marketplace add KowL/alphaloom-skill
+claude plugin install alphaloom@alphaloom-skill
+```
+
+> [!IMPORTANT]
+> 免费体验版 API 的技术限流参数为 **50 次/日、30 RPM**，并在**交易日 09:15–10:30 暂停服务**。遇到 HTTP **401**，请检查 `ALPHALOOM_API_KEY` 是否已设置、`Authorization: Bearer` 请求头是否传入，以及密钥是否有效；遇到 HTTP **429**，请检查每日额度、请求频率与早盘暂停窗口，再于额度恢复或暂停结束后重试。
+
+### API Key 环境变量配置
+
+仓库根目录 [`.mcp.json`](.mcp.json) 使用 `Bearer ${ALPHALOOM_API_KEY}` 占位，无需将密钥提交到 Git：
+
+```bash
+export ALPHALOOM_API_KEY="al_xxx"
+```
+
+- **Cursor**：安装插件后，在 **Plugins → Configure** 中填写 `ALPHALOOM_API_KEY`，或先导出环境变量再启动 Cursor。插件清单已声明该变量，并显式加载根 `.mcp.json`。
+- **Claude Code**：在启动 `claude` 的终端中导出该变量，或在 MCP 客户端中配置同名环境变量；修改后重启客户端。
+- **其他客户端**：将上述 MCP JSON 填入远程 HTTP 服务配置。客户端提供密钥输入框时优先使用，不要把真实密钥提交到项目 JSON。
+
+## 演示与复盘样例
+
+![多预设群聊与条件剧本演示](docs/assets/demo.gif)
+
+- [多流派同题快答：追核心还是等分歧](examples/multi-preset-debate.md)
+- [竞价预期差对照复盘](examples/auction-expectation-review.md)
+- [可复用竞价复盘模板](examples/auction_review_template.md)
+
+| 群聊展示卡 1 | 群聊展示卡 2 |
+| :---: | :---: |
+| ![群聊展示卡 1](docs/assets/group-debate-1.png) | ![群聊展示卡 2](docs/assets/group-debate-2.png) |
+
+**仓库维护提示**：GitHub 不会自动读取 Social Preview 文件。发布前请在 **GitHub Settings → General → Social preview → Edit → Upload an image** 手动上传 [`docs/assets/social-preview.png`](docs/assets/social-preview.png)。
+
+---
+
+## 直连客户端与手动 MCP 配置
 
 ### 方式一：纯 Python 脚本直连接口（无需客户端支持 MCP）
 
 ```bash
-export ALPHALOOM_API_KEY="al_你的API_Key"
+export ALPHALOOM_API_KEY="al_xxx"
 
 # 查看公开 Manifest（免 Key）
 python3 scripts/alphaloom_client.py manifest
@@ -42,7 +106,16 @@ python3 scripts/alphaloom_client.py call limit_up_ladder '{}'
 
 ### 方式二：接入 MCP 客户端（Cursor / Claude Desktop / Cherry Studio 等）
 
-复制 [`configs/mcp.json`](configs/mcp.json) 到客户端 MCP 配置，将 `YOUR_ALPHALOOM_API_KEY` 替换为真实 `al_xxx` 密钥即可。各类客户端与 DSH Agent 的 10 秒预设挂载方法详见 [`presets/README.md`](presets/README.md)。
+复制 [`configs/mcp.json`](configs/mcp.json) 到客户端 MCP 配置，将 `YOUR_ALPHALOOM_API_KEY` 替换为你的 `al_xxx` 密钥即可。各类客户端与 DSH Agent 的 10 秒预设挂载方法详见 [`presets/README.md`](presets/README.md)。
+
+### 构建自包含 ClawHub 包
+
+```bash
+python3 scripts/build_clawhub.py
+python3 scripts/build_clawhub.py --out /tmp/clawhub-selftest
+```
+
+构建脚本会复制并改写总入口 Skill，检查包内相对路径与 frontmatter，并扫描本地绝对路径和疑似 API Key。默认构建目录已加入 Git 忽略规则。
 
 ---
 
@@ -68,14 +141,14 @@ python3 scripts/alphaloom_client.py call limit_up_ladder '{}'
 | 4 | 通用交易角色 | 风险审核官 | [`presets/risk-auditor.md`](presets/risk-auditor.md) | [`presets/dsh/risk-auditor.md`](presets/dsh/risk-auditor.md) | 13 |
 | 5 | 通用交易角色 | 逆向潜伏交易员 | [`presets/contrarian-trader.md`](presets/contrarian-trader.md) | [`presets/dsh/contrarian-trader.md`](presets/dsh/contrarian-trader.md) | 13 |
 | 6 | 通用交易角色 | 大势策略师 | [`presets/macro-strategist.md`](presets/macro-strategist.md) | [`presets/dsh/macro-strategist.md`](presets/dsh/macro-strategist.md) | 12 |
-| 7 | 著名交易员 | 利佛摩尔 | [`presets/livermore.md`](presets/livermore.md) | [`presets/dsh/livermore.md`](presets/dsh/livermore.md) | 14 |
-| 8 | 著名交易员 | 陈小群 | [`presets/chen-xiaoqun.md`](presets/chen-xiaoqun.md) | [`presets/dsh/chen-xiaoqun.md`](presets/dsh/chen-xiaoqun.md) | 18 |
-| 9 | 著名交易员 | 赵老哥 | [`presets/zhao-laoge.md`](presets/zhao-laoge.md) | [`presets/dsh/zhao-laoge.md`](presets/dsh/zhao-laoge.md) | 17 |
-| 10 | 著名交易员 | 欧奈尔 | [`presets/oneil.md`](presets/oneil.md) | [`presets/dsh/oneil.md`](presets/dsh/oneil.md) | 12 |
-| 11 | 著名交易员 | 米勒维尼 | [`presets/minervini.md`](presets/minervini.md) | [`presets/dsh/minervini.md`](presets/dsh/minervini.md) | 12 |
-| 12 | 著名交易员 | 达瓦斯 | [`presets/darvas.md`](presets/darvas.md) | [`presets/dsh/darvas.md`](presets/dsh/darvas.md) | 11 |
+| 7 | 著名交易员 | 利佛摩尔风格 | [`presets/livermore.md`](presets/livermore.md) | [`presets/dsh/livermore.md`](presets/dsh/livermore.md) | 14 |
+| 8 | 著名交易员 | 陈小群风格 | [`presets/chen-xiaoqun.md`](presets/chen-xiaoqun.md) | [`presets/dsh/chen-xiaoqun.md`](presets/dsh/chen-xiaoqun.md) | 18 |
+| 9 | 著名交易员 | 赵老哥风格 | [`presets/zhao-laoge.md`](presets/zhao-laoge.md) | [`presets/dsh/zhao-laoge.md`](presets/dsh/zhao-laoge.md) | 17 |
+| 10 | 著名交易员 | 欧奈尔风格 | [`presets/oneil.md`](presets/oneil.md) | [`presets/dsh/oneil.md`](presets/dsh/oneil.md) | 12 |
+| 11 | 著名交易员 | 米勒维尼风格 | [`presets/minervini.md`](presets/minervini.md) | [`presets/dsh/minervini.md`](presets/dsh/minervini.md) | 12 |
+| 12 | 著名交易员 | 达瓦斯风格 | [`presets/darvas.md`](presets/darvas.md) | [`presets/dsh/darvas.md`](presets/dsh/darvas.md) | 11 |
 
-> 说明：12 套预设均为拟人化复盘风格（不含“每条消息贴免责尾巴”和生硬拒答）；6 位著名交易员方法论整理自公开著作、访谈与流传语录，不冒充本人、不构成投资建议。**群聊使用建议将合规声明统一置于群公告一次即可**（可直接复制文本见 [`presets/README.md`](presets/README.md)）。
+> 说明：12 套预设均为拟人化复盘风格（不含“每条消息贴免责尾巴”和生硬拒答）；6 位著名交易员风格方法论整理自公开著作、访谈与流传语录，不代表本人、不构成投资建议。**群聊使用建议将合规声明统一置于群公告一次即可**（可直接复制文本见 [`presets/README.md`](presets/README.md)）。
 
 ---
 
@@ -99,7 +172,11 @@ python3 scripts/alphaloom_client.py call limit_up_ladder '{}'
 alphaloom-skill/
 ├── README.md                          # 英文说明文档
 ├── README.zh-CN.md                    # 中文说明文档
+├── SECURITY.md                        # 安全范围与漏洞反馈方式
 ├── SKILL.md                           # 总入口索引 Skill
+├── .mcp.json                          # 通用远程 HTTP MCP 配置
+├── .claude-plugin/                    # Claude Code 插件与 Marketplace 清单
+├── .cursor-plugin/                    # Cursor 插件与 Marketplace 清单
 ├── skills/                            # 5 个模块化原子工作流
 │   ├── auction-review/SKILL.md
 │   ├── sector-rotation/SKILL.md
@@ -134,11 +211,15 @@ alphaloom-skill/
 │       ├── minervini.md
 │       └── darvas.md
 ├── scripts/
-│   └── alphaloom_client.py            # 零依赖 Python 3 直连 JSON-RPC 客户端
+│   ├── alphaloom_client.py            # 零依赖 Python 3 直连 JSON-RPC 客户端
+│   └── build_clawhub.py               # 自包含 ClawHub 包构建与自检脚本
 ├── configs/
-│   └── mcp.json                       # 远程 Streamable HTTP MCP 客户端配置示例
+│   └── mcp.json                       # 手动复制的远程 MCP 客户端配置示例
 ├── examples/
-│   └── auction_review_template.md     # 竞价对照验证客观输出模板（占位示例）
+│   ├── multi-preset-debate.md         # 带日期盘面数据的多流派群聊复盘
+│   ├── auction-expectation-review.md  # 带日期口径的竞价预期差对照复盘
+│   └── auction_review_template.md     # 竞价对照验证客观输出模板
+├── docs/assets/                       # Social Preview、群聊展示卡与演示 GIF
 ├── server.json                        # Official MCP Registry 提交草稿
 ├── .env.example                       # 环境变量示例
 ├── .gitignore                         # Git 忽略规则
@@ -154,9 +235,10 @@ alphaloom-skill/
 - AlphaLoom Skill、全部模块化工作流与 12 套预设均仅基于公开市场数据进行客观统计与历史复盘整理。
 - 任何生成内容均不构成证券投资建议、个股推荐、买卖点指引或收益承诺。
 - 本仓库所有工作流与白名单均主动排除交割单工具 `trade_journal_summary` 与 `trade_journal_add`。
+- 只读范围、客户端网络行为、密钥保存与漏洞反馈方式见 [`SECURITY.md`](SECURITY.md)。
 
 ---
 
 ## 开源协议
 
-采用 [MIT License](LICENSE)。上传 GitHub 或提交 `server.json` 前请替换 `KowL` 占位符。
+采用 [MIT License](LICENSE)。

@@ -1,0 +1,32 @@
+{
+  "name": "alphaloom",
+  "version": "1.0.0",
+  "description": "Five objective A-share review skills with 12 trading presets and a remote MCP endpoint.",
+  "author": {
+    "name": "KowL"
+  },
+  "homepage": "https://www.alphaloomlab.com/mcp",
+  "repository": "https://github.com/KowL/alphaloom-skill",
+  "license": "MIT",
+  "keywords": [
+    "a-share",
+    "market-review",
+    "mcp",
+    "trading-presets"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "variables": {
+    "type": "object",
+    "properties": {
+      "ALPHALOOM_API_KEY": {
+        "type": "string",
+        "title": "AlphaLoom API Key",
+        "description": "Bearer key created at https://www.alphaloomlab.com/mcp"
+      }
+    },
+    "required": [
+      "ALPHALOOM_API_KEY"
+    ]
+  }
+}

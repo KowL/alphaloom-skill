@@ -11,7 +11,7 @@ AlphaLoom 远程 Streamable HTTP MCP 零依赖直连客户端。
   ALPHALOOM_MCP_URL   可选，默认 https://www.alphaloomlab.com/api/mcp
 
 示例：
-  export ALPHALOOM_API_KEY="al_your_api_key_here"
+  export ALPHALOOM_API_KEY="al_xxx"
   python3 scripts/alphaloom_client.py manifest
   python3 scripts/alphaloom_client.py list
   python3 scripts/alphaloom_client.py call market_overview '{}'
@@ -41,7 +41,7 @@ def _get_api_key() -> str:
             "错误：未检测到环境变量 ALPHALOOM_API_KEY。\n"
             "请先登录 https://www.alphaloomlab.com/ 前往 /mcp 页面生成 API Key（al_ 开头），"
             "并在终端执行：\n"
-            '  export ALPHALOOM_API_KEY="al_你的API_Key"',
+            '  export ALPHALOOM_API_KEY="al_xxx"',
             file=sys.stderr,
         )
         sys.exit(2)

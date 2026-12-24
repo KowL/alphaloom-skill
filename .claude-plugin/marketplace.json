@@ -1,0 +1,22 @@
+{
+  "name": "alphaloom-skill",
+  "description": "AlphaLoom objective A-share review workflows and trading presets.",
+  "version": "1.0.0",
+  "owner": {
+    "name": "KowL",
+    "url": "https://github.com/KowL"
+  },
+  "plugins": [
+    {
+      "name": "alphaloom",
+      "source": ".",
+      "description": "Five objective A-share review skills with 12 trading presets and a remote MCP endpoint.",
+      "category": "finance",
+      "tags": [
+        "a-share",
+        "market-review",
+        "mcp"
+      ]
+    }
+  ]
+}
