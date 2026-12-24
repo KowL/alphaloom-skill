@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "com.alphaloomlab/alphaloom-mcp",
+  "name": "io.github.kowl/alphaloom-mcp",
   "description": "Objective A-share market reviews, auction expectations, limit-up ladders, and sentiment statistics.",
   "version": "0.1.0",
   "websiteUrl": "https://www.alphaloomlab.com/mcp",
