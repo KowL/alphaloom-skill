@@ -65,7 +65,7 @@ claude plugin install alphaloom@alphaloom-skill
 export ALPHALOOM_API_KEY="al_xxx"
 ```
 
-- **Cursor**：安装插件后，在 **Plugins → Configure** 中填写 `ALPHALOOM_API_KEY`，或先导出环境变量再启动 Cursor。插件清单已声明该变量，并显式加载根 `.mcp.json`。
+- **Cursor**：安装插件后会自动读取 [`.cursor-plugin/mcp.json`](.cursor-plugin/mcp.json)，使用 `Bearer ${env:ALPHALOOM_API_KEY}`；请先导出环境变量再启动 Cursor。若当前 Cursor 版本对远程 HTTP headers 的 `${env:ALPHALOOM_API_KEY}` 插值未生效（官方论坛有已知的 header 插值问题），可在本地配置中将 `Authorization` 值直接替换为使用真实密钥的 `Bearer al_xxx`，与 [`configs/mcp.json`](configs/mcp.json) 手动配置方式一致；修改后的真实密钥不要提交到 Git。
 - **Claude Code**：在启动 `claude` 的终端中导出该变量，或在 MCP 客户端中配置同名环境变量；修改后重启客户端。
 - **其他客户端**：将上述 MCP JSON 填入远程 HTTP 服务配置。客户端提供密钥输入框时优先使用，不要把真实密钥提交到项目 JSON。
 
@@ -174,9 +174,9 @@ alphaloom-skill/
 ├── README.zh-CN.md                    # 中文说明文档
 ├── SECURITY.md                        # 安全范围与漏洞反馈方式
 ├── SKILL.md                           # 总入口索引 Skill
-├── .mcp.json                          # 通用远程 HTTP MCP 配置
+├── .mcp.json                          # Claude Code 远程 HTTP MCP 配置
 ├── .claude-plugin/                    # Claude Code 插件与 Marketplace 清单
-├── .cursor-plugin/                    # Cursor 插件与 Marketplace 清单
+├── .cursor-plugin/                    # Cursor 清单与独立 MCP 配置
 ├── skills/                            # 5 个模块化原子工作流
 │   ├── auction-review/SKILL.md
 │   ├── sector-rotation/SKILL.md

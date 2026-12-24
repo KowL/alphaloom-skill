@@ -65,7 +65,7 @@ The repository root [`.mcp.json`](.mcp.json) reads `Bearer ${ALPHALOOM_API_KEY}`
 export ALPHALOOM_API_KEY="al_xxx"
 ```
 
-- **Cursor:** install the plugin and open **Plugins → Configure** to provide `ALPHALOOM_API_KEY`, or export it before launching Cursor. The plugin manifest declares this variable and loads the root `.mcp.json`.
+- **Cursor:** install the plugin and it automatically loads [`.cursor-plugin/mcp.json`](.cursor-plugin/mcp.json), using `Bearer ${env:ALPHALOOM_API_KEY}`. Export the variable before launching Cursor. If your Cursor version does not interpolate environment variables in remote HTTP headers (a known Cursor header-interpolation issue), replace the `Authorization` value in your local config with `Bearer al_xxx` using your real key, matching the manual [`configs/mcp.json`](configs/mcp.json) setup; do not commit the edited key.
 - **Claude Code:** export the variable in the shell that starts `claude`, or configure the equivalent environment variable in your MCP client. Restart the client after changing it.
 - **Other clients:** copy the MCP JSON above into the client's remote HTTP server settings. Use its secret field where available; do not commit a real key to project JSON.
 
@@ -172,9 +172,9 @@ alphaloom-skill/
 ├── README.zh-CN.md                    # Chinese documentation
 ├── SECURITY.md                        # Security scope and vulnerability reporting
 ├── SKILL.md                           # Umbrella entry skill
-├── .mcp.json                          # Shared remote HTTP MCP configuration
+├── .mcp.json                          # Claude Code remote HTTP MCP configuration
 ├── .claude-plugin/                    # Claude Code plugin and marketplace manifests
-├── .cursor-plugin/                    # Cursor plugin and marketplace manifests
+├── .cursor-plugin/                    # Cursor manifests and dedicated MCP configuration
 ├── skills/                            # 5 modular atomic skills
 │   ├── auction-review/SKILL.md
 │   ├── sector-rotation/SKILL.md

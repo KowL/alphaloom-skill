@@ -15,18 +15,5 @@
     "trading-presets"
   ],
   "skills": "./skills/",
-  "mcpServers": "./.mcp.json",
-  "variables": {
-    "type": "object",
-    "properties": {
-      "ALPHALOOM_API_KEY": {
-        "type": "string",
-        "title": "AlphaLoom API Key",
-        "description": "Bearer key created at https://www.alphaloomlab.com/mcp"
-      }
-    },
-    "required": [
-      "ALPHALOOM_API_KEY"
-    ]
-  }
+  "mcpServers": "./.cursor-plugin/mcp.json"
 }
