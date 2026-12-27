@@ -5,7 +5,7 @@ description: Umbrella entry point for AlphaLoom (织盘) objective A-share short
 
 # AlphaLoom Skill（织盘 · 客观复盘总入口）
 
-Use this Skill package for **objective, data-grounded A-share short-term reviews** powered by AlphaLoom's remote Streamable HTTP MCP endpoint (`https://www.alphaloomlab.com/api/mcp`).
+Use this Skill package for **objective, data-grounded A-share short-term reviews** powered by AlphaLoom's remote Streamable HTTP MCP endpoint (`https://alphaloom.yhspark.cn/api/mcp`).
 
 > **Scope & Compliance Red Line**: Objective statistics and historical review ONLY. Do NOT provide stock recommendations or investment advice. Do NOT invoke `trade_journal_summary` or `trade_journal_add`.
 

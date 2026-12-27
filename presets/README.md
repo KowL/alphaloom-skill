@@ -2,7 +2,7 @@
 
 本目录提供 **6 个通用交易角色 + 6 个著名交易员** 共 **12 套**拟人化复盘预设：
 - 顶层 `presets/*.md`：通用版，适合 ChatGPT / Claude / Gemini / Cursor / Cherry Studio / LobeChat。
-- 子目录 `presets/dsh/*.md`：DSH Agent 专版，包含标准 YAML frontmatter、`System Prompt`、**Few-shot 群聊示范** 与**按线上 39 个客观工具核对过的 MCP 工具白名单**（排除 `trade_journal_summary` 与 `trade_journal_add`）。
+- 子目录 `presets/dsh/*.md`：DSH Agent 专版，包含标准 YAML frontmatter、`System Prompt`、**Few-shot 群聊示范** 与**按线上公开工具目录核对的现有最小权限 MCP 工具白名单**（排除 `trade_journal_summary` 与 `trade_journal_add`）。
 
 ## 10 秒挂载指南
 
@@ -21,7 +21,7 @@
 
 ### 3. Cherry Studio / LobeChat
 
-1. 在设置 → MCP 服务中添加 `https://www.alphaloomlab.com/api/mcp`（Streamable HTTP，请求头 `Authorization: Bearer al_xxx`）。
+1. 在设置 → MCP 服务中添加 `https://alphaloom.yhspark.cn/api/mcp`（Streamable HTTP，请求头 `Authorization: Bearer al_xxx`）。
 2. 新建助手，粘贴对应 `System Prompt` 保存即可。
 
 ### 4. DSH Agent 预设模式（推荐群聊场景）

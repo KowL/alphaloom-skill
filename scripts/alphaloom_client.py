@@ -8,7 +8,7 @@ AlphaLoom 远程 Streamable HTTP MCP 零依赖直连客户端。
 
 环境变量：
   ALPHALOOM_API_KEY   必填（manifest 子命令除外），格式如 al_xxx
-  ALPHALOOM_MCP_URL   可选，默认 https://www.alphaloomlab.com/api/mcp
+  ALPHALOOM_MCP_URL   可选，默认 https://alphaloom.yhspark.cn/api/mcp
 
 示例：
   export ALPHALOOM_API_KEY="al_xxx"
@@ -28,8 +28,8 @@ import urllib.error
 import urllib.request
 from typing import Any, Dict, List, Optional, Tuple
 
-DEFAULT_MCP_URL = "https://www.alphaloomlab.com/api/mcp"
-DEFAULT_MANIFEST_URL = "https://www.alphaloomlab.com/api/mcp/manifest"
+DEFAULT_MCP_URL = "https://alphaloom.yhspark.cn/api/mcp"
+DEFAULT_MANIFEST_URL = "https://alphaloom.yhspark.cn/api/mcp/manifest"
 USER_AGENT = "alphaloom-skill-client/0.1.0 (Python-urllib)"
 EXCLUDED_WORKFLOW_TOOLS = {"trade_journal_summary", "trade_journal_add"}
 
@@ -39,7 +39,7 @@ def _get_api_key() -> str:
     if not key:
         print(
             "错误：未检测到环境变量 ALPHALOOM_API_KEY。\n"
-            "请先登录 https://www.alphaloomlab.com/ 前往 /mcp 页面生成 API Key（al_ 开头），"
+            "请先登录 https://alphaloom.yhspark.cn/ 前往 /mcp 页面生成 API Key（al_ 开头），"
             "并在终端执行：\n"
             '  export ALPHALOOM_API_KEY="al_xxx"',
             file=sys.stderr,
@@ -95,13 +95,13 @@ def _format_http_error(code: int, body: str) -> str:
         return (
             f"HTTP 401 鉴权失败：{detail or 'API Key 缺失、无效或已过期'}。\n"
             "处理建议：请检查环境变量 ALPHALOOM_API_KEY 是否为完整的 al_xxx 密钥，"
-            "或前往 https://www.alphaloomlab.com/mcp 重新生成。"
+            "或前往 https://alphaloom.yhspark.cn/mcp 重新生成。"
         )
     if code == 429:
         return (
             f"HTTP 429 触发限流或早盘暂停：{detail or '请求过于频繁或当前处于额度限制窗口'}。\n"
             "提示：Free 体验版为 50 次/天、30 RPM，且在交易日 09:15–10:30 暂停服务；"
-            "如需早盘及更高额度，可前往 https://www.alphaloomlab.com/mcp 查看 Pro/Max 方案。"
+            "如需早盘及更高额度，可前往 https://alphaloom.yhspark.cn/mcp 查看 Pro/Max 方案。"
         )
     if code == 403:
         return (
