@@ -25,7 +25,7 @@ OPENCLAW_METADATA = """metadata:
 
 RUNTIME_GUIDANCE = """## OpenClaw / Local Runtime
 
-In OpenClaw or another MCP-capable local environment, prefer the `alphaloom` MCP tools exposed by `https://www.alphaloomlab.com/api/mcp`. When no MCP client is available, use the bundled zero-dependency client as the fallback:
+In OpenClaw or another MCP-capable local environment, prefer the `alphaloom` MCP tools exposed by `https://alphaloom.yhspark.cn/api/mcp`. When no MCP client is available, use the bundled zero-dependency client as the fallback:
 
 ```bash
 export ALPHALOOM_API_KEY="al_xxx"

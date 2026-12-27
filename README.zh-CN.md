@@ -9,17 +9,17 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.8+](https://img.shields.io/badge/Python-3.8%2B-3776ab.svg)](scripts/alphaloom_client.py)
 [![skills.sh](https://img.shields.io/badge/skills.sh-kowl%2Falphaloom--skill-black)](https://www.skills.sh/kowl/alphaloom-skill)
-[![MCP Endpoint](https://img.shields.io/badge/MCP-Streamable%20HTTP-0f766e.svg)](https://www.alphaloomlab.com/api/mcp)
+[![MCP Endpoint](https://img.shields.io/badge/MCP-Streamable%20HTTP-0f766e.svg)](https://alphaloom.yhspark.cn/api/mcp)
 
 ![AlphaLoom Skill Social Preview 封面](docs/assets/social-preview.png)
 
 - **5 个模块化原子 Skill**（可按需单独挂载）
 - **12 套交易角色与著名交易员风格预设**（通用版 `presets/` + DSH Agent 专版 `presets/dsh/` 严格 1:1 对应）
 - **零依赖 Python 3 直连客户端**（无需客户端支持 MCP 即可命令行取数）
-- 官方网站：<https://www.alphaloomlab.com/>
-- 公开 MCP 页面：<https://www.alphaloomlab.com/mcp>
-- 远程 Streamable HTTP MCP 地址：`https://www.alphaloomlab.com/api/mcp`
-- 公开 Manifest：<https://www.alphaloomlab.com/api/mcp/manifest>（共 11 类、39 个工具；本仓库全部工作流与预设白名单均严格限定在这 **39 个客观数据与复盘工具**内，排除 `trade_journal_summary` 与 `trade_journal_add`）
+- 官方网站：<https://alphaloom.yhspark.cn/>
+- 公开 MCP 页面：<https://alphaloom.yhspark.cn/mcp>
+- 远程 Streamable HTTP MCP 地址：`https://alphaloom.yhspark.cn/api/mcp`
+- 公开 Manifest：<https://alphaloom.yhspark.cn/api/mcp/manifest>（共 11 类、42 个工具；服务端目录不等于工作流白名单。各预设保持现有最小权限白名单，本仓库全部工作流继续排除 `trade_journal_summary` 与 `trade_journal_add`）
 
 ---
 
@@ -38,7 +38,7 @@ npx skills add kowl/alphaloom-skill
   "mcpServers": {
     "alphaloom": {
       "type": "http",
-      "url": "https://www.alphaloomlab.com/api/mcp",
+      "url": "https://alphaloom.yhspark.cn/api/mcp",
       "headers": {
         "Authorization": "Bearer al_xxx"
       }
@@ -154,7 +154,7 @@ python3 scripts/build_clawhub.py --out /tmp/clawhub-selftest
 
 ## 额度说明
 
-以下数据核对自线上公开 Manifest（<https://www.alphaloomlab.com/api/mcp/manifest>）：
+以下数据核对自线上公开 Manifest（<https://alphaloom.yhspark.cn/api/mcp/manifest>）：
 
 | 版本 | 价格 | 每日额度 | 频率上限 | 交易日 09:15–10:30 |
 | :--- | :--- | :--- | :--- | :--- |
@@ -162,7 +162,7 @@ python3 scripts/build_clawhub.py --out /tmp/clawhub-selftest
 | **Pro 专业复盘版** | ¥199 / 年 | 500 次/天 | 40 RPM | 正常可用 |
 | **Max 游资增强版** | ¥799 / 年 | 5,000 次/天 | 60 RPM | 正常可用 |
 
-支持**兑换码激活**与**爱发电订阅**，最新权益请以 <https://www.alphaloomlab.com/mcp> 页面为准。
+支持**兑换码激活**与**爱发电订阅**，最新权益请以 <https://alphaloom.yhspark.cn/mcp> 页面为准。
 
 ---
 
@@ -235,7 +235,7 @@ alphaloom-skill/
 - AlphaLoom Skill、全部模块化工作流与 12 套预设均仅基于公开市场数据进行客观统计与历史复盘整理。
 - 任何生成内容均不构成证券投资建议、个股推荐、买卖点指引或收益承诺。
 - 本仓库所有工作流与白名单均主动排除交割单工具 `trade_journal_summary` 与 `trade_journal_add`。
-- 只读范围、客户端网络行为、密钥保存与漏洞反馈方式见 [`SECURITY.md`](SECURITY.md)。
+- 工作流范围及写入确认规则、客户端网络行为、密钥保存与漏洞反馈方式见 [`SECURITY.md`](SECURITY.md)。
 
 ---
 

@@ -9,17 +9,17 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.8+](https://img.shields.io/badge/Python-3.8%2B-3776ab.svg)](scripts/alphaloom_client.py)
 [![skills.sh](https://img.shields.io/badge/skills.sh-kowl%2Falphaloom--skill-black)](https://www.skills.sh/kowl/alphaloom-skill)
-[![MCP Endpoint](https://img.shields.io/badge/MCP-Streamable%20HTTP-0f766e.svg)](https://www.alphaloomlab.com/api/mcp)
+[![MCP Endpoint](https://img.shields.io/badge/MCP-Streamable%20HTTP-0f766e.svg)](https://alphaloom.yhspark.cn/api/mcp)
 
 ![AlphaLoom Skill social preview](docs/assets/social-preview.png)
 
 - **5 modular atomic skills** under `skills/` (install individually as needed)
 - **12 trading presets** (6 general trading roles + 6 famous-trader styles), mirrored 1:1 between general `presets/` and DSH Agent `presets/dsh/` editions
 - **Zero-dependency Python 3 client** (`scripts/alphaloom_client.py`) for direct JSON-RPC access without requiring an MCP client
-- Website: <https://www.alphaloomlab.com/>
-- Public MCP Directory: <https://www.alphaloomlab.com/mcp>
-- Remote Streamable HTTP Endpoint: `https://www.alphaloomlab.com/api/mcp`
-- Public Manifest: <https://www.alphaloomlab.com/api/mcp/manifest> (39 tools across 11 categories; all workflows and whitelists in this repository cover these **39 objective review tools** and exclude `trade_journal_summary` and `trade_journal_add`)
+- Website: <https://alphaloom.yhspark.cn/>
+- Public MCP Directory: <https://alphaloom.yhspark.cn/mcp>
+- Remote Streamable HTTP Endpoint: `https://alphaloom.yhspark.cn/api/mcp`
+- Public Manifest: <https://alphaloom.yhspark.cn/api/mcp/manifest> (42 tools across 11 categories; the server catalog is not a workflow allowlist. Each preset retains its existing least-privilege whitelist, and all packaged workflows exclude `trade_journal_summary` and `trade_journal_add`)
 
 ---
 
@@ -38,7 +38,7 @@ Add the remote MCP server to your client and replace `al_xxx` with your key:
   "mcpServers": {
     "alphaloom": {
       "type": "http",
-      "url": "https://www.alphaloomlab.com/api/mcp",
+      "url": "https://alphaloom.yhspark.cn/api/mcp",
       "headers": {
         "Authorization": "Bearer al_xxx"
       }
@@ -228,7 +228,7 @@ alphaloom-skill/
 
 ## Compliance & Disclaimer
 
-**Objective Statistics & Historical Review Only.** AlphaLoom Skill, all modular workflows, and all 12 presets are strictly for objective market statistics and historical review—never investment advice or stock recommendations. Trade journal tools (`trade_journal_summary`, `trade_journal_add`) are excluded from all workflows and whitelists. See [`SECURITY.md`](SECURITY.md) for the read-only scope, client network behavior, key handling, and vulnerability reporting.
+**Objective Statistics & Historical Review Only.** AlphaLoom Skill, all modular workflows, and all 12 presets are strictly for objective market statistics and historical review—never investment advice or stock recommendations. Trade journal tools (`trade_journal_summary`, `trade_journal_add`) are excluded from all workflows and whitelists. See [`SECURITY.md`](SECURITY.md) for the workflow scope and explicit write confirmation rules, client network behavior, key handling, and vulnerability reporting.
 
 ## License
 
