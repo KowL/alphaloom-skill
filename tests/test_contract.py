@@ -71,6 +71,30 @@ class ContractTest(unittest.TestCase):
                     self.assertIn(rule["parameter"], CATALOG[tool]["inputSchema"]["properties"])
                     self.assertTrue(rule["allowed"])
 
+    def test_migration_does_not_widen_v1_role_grants(self):
+        legacy = json.loads((ROOT / "tests/legacy-presets-v1.json").read_text())["presets"]
+        controls = {
+            "market_overview": ("section", {"market_overview":"all", "limit_stats":"limit_stats", "limit_up_promotion_stats":"promotion"}),
+            "limit_up_ladder": ("days", {"limit_up_ladder":"single", "multi_day_ladder":"multiple"}),
+            "limit_pool": ("type", {"limit_up_pool":"zt", "broken_limit_pool":"zb", "limit_down_pool":"dt"}),
+            "stock_quote": ("klineLimit", {"stock_quote":"absent", "stock_kline":"present"}),
+            "limit_up_seal": ("view", {"seal_heatmap":"heatmap", "seal_timeline":"timeline"}),
+            "sector_capital_flow": ("sectorCode", {"sector_capital_flow":"absent", "sector_constituents":"present"}),
+            "dragon_tiger_list": ("view", {"dragon_tiger_list":"board", "hot_money_seat_map":"seat_map", "dragon_tiger_feedback":"feedback"}),
+        }
+        aliases = {old: new for new, (_, options) in controls.items() for old in options}
+        self.assertEqual(set(legacy), set(POLICIES))
+        for slug, history in legacy.items():
+            policy = POLICIES[slug]
+            expected = {aliases.get(tool, tool) for tool in history if tool not in PRIVATE | WRITES}
+            self.assertEqual(set(policy["tools"]), expected, slug)
+            expected_modes = {}
+            for tool, (param, opts) in controls.items():
+                allowed = [v for old, v in opts.items() if old in history]
+                if allowed:
+                    expected_modes[tool] = {"parameter":param, "allowed":allowed}
+            self.assertEqual(policy["modes"], expected_modes, slug)
+
     def test_skill_tool_lists_and_old_refs(self):
         files = list((ROOT / "skills").glob("*/SKILL.md"))
         self.assertEqual(len(files), 5)
