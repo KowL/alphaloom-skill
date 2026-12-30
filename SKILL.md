@@ -9,6 +9,10 @@ Use this Skill package for **objective, data-grounded A-share short-term reviews
 
 > **Scope & Compliance Red Line**: Objective statistics and historical review ONLY. Do NOT provide stock recommendations or investment advice. Do NOT invoke `trade_journal_summary` or `trade_journal_add`.
 
+## v2.0.0 Migration and Tool Scope
+
+The 2026-12-30 service contract has 34 tools. Use `configs/mcp-migration-v2.md`, `configs/mcp-contract-v2.json` and `configs/preset-permissions-v2.json` for names, modes, schemas and least-privilege rules. Profiles only filter discovery; they are not access controls. Public role presets forbid private account reads and side effects; never widen grants by loading another Skill. Personal workflows require separate authorization for private reads and explicit approval for writes.
+
 ## Connection Options
 
 1. **MCP Client**: Configure `configs/mcp.json` with your `al_xxx` Bearer API Key.

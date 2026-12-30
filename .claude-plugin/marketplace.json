@@ -1,7 +1,7 @@
 {
   "name": "alphaloom-skill",
   "description": "AlphaLoom objective A-share review workflows and trading presets.",
-  "version": "1.0.1",
+  "version": "2.0.0",
   "owner": {
     "name": "KowL",
     "url": "https://github.com/KowL"

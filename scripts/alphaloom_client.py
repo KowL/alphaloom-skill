@@ -7,7 +7,7 @@ AlphaLoom 远程 Streamable HTTP MCP 零依赖直连客户端。
 也无需配置 Cursor / Claude Desktop 等 MCP 客户端即可直接调用取数。
 
 环境变量：
-  ALPHALOOM_API_KEY   必填（manifest 子命令除外），格式如 al_xxx
+  ALPHALOOM_API_KEY   业务调用必填（manifest、list 可匿名），格式如 al_xxx
   ALPHALOOM_MCP_URL   可选，默认 https://alphaloom.yhspark.cn/api/mcp
 
 示例：
@@ -23,15 +23,88 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.request
+import urllib.parse
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 DEFAULT_MCP_URL = "https://alphaloom.yhspark.cn/api/mcp"
 DEFAULT_MANIFEST_URL = "https://alphaloom.yhspark.cn/api/mcp/manifest"
-USER_AGENT = "alphaloom-skill-client/0.1.0 (Python-urllib)"
+USER_AGENT = "alphaloom-skill-client/2.0.0 (Python-urllib)"
+PROFILES = ("all", "intraday", "review", "lite")
+PRIVATE_TOOLS = {"watchlist_list", "next_day_plan_list", "auction_expectation_diff"}
+CONTRACT_FILE = Path(__file__).resolve().parent.parent / "configs" / "mcp-contract-v2.json"
+PRESET_FILE = CONTRACT_FILE.with_name("preset-permissions-v2.json")
 EXCLUDED_WORKFLOW_TOOLS = {"trade_journal_summary", "trade_journal_add"}
+
+
+class _RejectRedirects(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        # Do not forward credentials or silently change host/profiles on redirects.
+        return None
+
+
+_OPENER = urllib.request.build_opener(_RejectRedirects())
+
+
+def _endpoint_url(value: str, profile: Optional[str] = None, *, manifest: bool = False) -> str:
+    parsed = urllib.parse.urlsplit(value)
+    if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password or parsed.fragment:
+        raise ValueError("MCP 地址必须为无内嵌密钥、无片段的 HTTPS URL。")
+    path = parsed.path.rstrip("/")
+    if manifest and not path.endswith("/manifest"):
+        path += "/manifest"
+    query = urllib.parse.parse_qsl(parsed.query, keep_blank_values=True)
+    existing = [v for k, v in query if k == "profile"]
+    if len(existing) > 1 or any(v not in PROFILES for v in existing):
+        raise ValueError("无效或重复的 profile 参数。")
+    if profile is not None:
+        if profile not in PROFILES:
+            raise ValueError("无效的 profile 参数。")
+        query = [(k, v) for k, v in query if k != "profile"] + [("profile", profile)]
+    return urllib.parse.urlunsplit(parsed._replace(path=path, query=urllib.parse.urlencode(query)))
+
+
+def _workflow_catalog() -> Dict[str, Dict[str, Any]]:
+    with CONTRACT_FILE.open(encoding="utf-8") as fh:
+        contract = json.load(fh)
+    return {item["name"]: item for item in contract["tools"]}
+
+
+def _preset_policy(slug: str) -> Dict[str, Any]:
+    with PRESET_FILE.open(encoding="utf-8") as fh:
+        presets = json.load(fh)["presets"]
+    if slug not in presets:
+        raise ValueError("未知的公开复盘预设：" + slug)
+    return presets[slug]
+
+
+def _enforce_preset(slug: str, tool: str, arguments: Dict[str, Any]) -> None:
+    policy = _preset_policy(slug)
+    if tool not in policy["tools"]:
+        raise ValueError("当前公开角色无此工具授权。")
+    rule = policy["modes"].get(tool)
+    if not rule:
+        return
+    name = rule["parameter"]
+    val = arguments.get(name)
+    if name == "days":
+        val = arguments.get(name, 1)
+        mode = ("single" if val == 1 else "multiple") if type(val) is int and 1 <= val <= 15 else None
+    elif name == "klineLimit":
+        mode = "absent" if name not in arguments else ("present" if type(val) is int and 5 <= val <= 240 else None)
+    elif name == "sectorCode":
+        mode = "absent" if name not in arguments else ("present" if isinstance(val, str) and re.fullmatch(r"BK\d{3,6}", val, re.IGNORECASE) else None)
+        if mode == "absent" and "sectorName" in arguments:
+            raise ValueError("板块榜模式禁止传 sectorName。")
+    else:
+        defaults = {"section": "all", "type": "zt", "view": "board" if tool == "dragon_tiger_list" else "heatmap"}
+        mode = arguments.get(name, defaults[name])
+    if mode not in rule["allowed"]:
+        raise ValueError("当前公开角色无该合并工具模式授权。")
 
 
 def _get_api_key() -> str:
@@ -121,7 +194,8 @@ def mcp_rpc(
     request_id: int = 1,
 ) -> Dict[str, Any]:
     """向远程 Streamable HTTP MCP 端点发送单次 JSON-RPC POST 请求。"""
-    key = api_key or _get_api_key()
+    mcp_url = _endpoint_url(mcp_url)
+    key = api_key if api_key is not None else (os.environ.get("ALPHALOOM_API_KEY", "").strip() if method == "tools/list" else _get_api_key())
     payload: Dict[str, Any] = {
         "jsonrpc": "2.0",
         "id": request_id,
@@ -136,13 +210,13 @@ def mcp_rpc(
         headers={
             "Content-Type": "application/json",
             "Accept": "application/json, text/event-stream",
-            "Authorization": f"Bearer {key}",
+            **({"Authorization": f"Bearer {key}"} if key else {}),
             "User-Agent": USER_AGENT,
         },
     )
 
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with _OPENER.open(req, timeout=timeout) as resp:
             content_type = resp.headers.get("Content-Type", "")
             raw = resp.read().decode("utf-8", errors="replace")
     except urllib.error.HTTPError as exc:
@@ -166,7 +240,7 @@ def mcp_rpc(
 
 def fetch_manifest(manifest_url: str = DEFAULT_MANIFEST_URL, timeout: int = 20) -> Dict[str, Any]:
     req = urllib.request.Request(
-        manifest_url,
+        _endpoint_url(manifest_url),
         method="GET",
         headers={
             "Accept": "application/json",
@@ -174,7 +248,7 @@ def fetch_manifest(manifest_url: str = DEFAULT_MANIFEST_URL, timeout: int = 20) 
         },
     )
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with _OPENER.open(req, timeout=timeout) as resp:
             raw = resp.read().decode("utf-8", errors="replace")
     except urllib.error.HTTPError as exc:
         err_body = exc.read().decode("utf-8", errors="replace") if exc.fp else ""
@@ -185,7 +259,10 @@ def fetch_manifest(manifest_url: str = DEFAULT_MANIFEST_URL, timeout: int = 20) 
 
 
 def _cmd_manifest(args: argparse.Namespace) -> int:
-    data = fetch_manifest(args.manifest_url, timeout=args.timeout)
+    endpoint = args.manifest_url or args.url
+    # Explicit --manifest-url remains an override; otherwise use the MCP endpoint
+    # (including any profile) rather than silently contacting another host.
+    data = fetch_manifest(_endpoint_url(endpoint, args.profile, manifest=args.manifest_url is None), timeout=args.timeout)
     tools: List[Dict[str, Any]] = data.get("tools", [])
     if not args.include_all:
         tools = [t for t in tools if t.get("name") not in EXCLUDED_WORKFLOW_TOOLS]
@@ -218,12 +295,15 @@ def _cmd_manifest(args: argparse.Namespace) -> int:
 
 
 def _cmd_list(args: argparse.Namespace) -> int:
-    resp = mcp_rpc("tools/list", {}, mcp_url=args.url, timeout=args.timeout)
+    resp = mcp_rpc("tools/list", {}, mcp_url=_endpoint_url(args.url, args.profile), timeout=args.timeout, api_key="")
     result = resp.get("result", {})
     tools: List[Dict[str, Any]] = result.get("tools", []) if isinstance(result, dict) else []
     if not args.include_all:
         tools = [t for t in tools if t.get("name") not in EXCLUDED_WORKFLOW_TOOLS]
 
+    if args.preset:
+        allowed = set(_preset_policy(args.preset)["tools"])
+        tools = [t for t in tools if t.get("name") in allowed]
     if args.json:
         print(json.dumps(tools, ensure_ascii=False, indent=2))
         return 0
@@ -240,12 +320,23 @@ def _cmd_list(args: argparse.Namespace) -> int:
 
 
 def _cmd_call(args: argparse.Namespace) -> int:
-    if args.tool in EXCLUDED_WORKFLOW_TOOLS and not args.allow_excluded:
+    if args.tool in EXCLUDED_WORKFLOW_TOOLS:
         print(
             f"提示：工具 {args.tool} 默认不纳入本 Skill 客观复盘工作流。\n"
-            "如确需单独调试，请显式添加 --allow-excluded 参数。",
+            "本客户端不调用交割单工具。",
             file=sys.stderr,
         )
+        return 2
+
+    entry = _workflow_catalog().get(args.tool)
+    if entry is None:
+        print("错误：工具不在当前 v2 契约快照中；请检查实时 tools/list 与客户端版本。", file=sys.stderr)
+        return 2
+    if args.tool in PRIVATE_TOOLS and not args.allow_private:
+        print("错误：此工具涉及个人账户数据；仅在用户授权的私人会话使用 --allow-private。", file=sys.stderr)
+        return 2
+    if entry["annotations"]["readOnlyHint"] is not True and not args.allow_write:
+        print("错误：此工具存在写入/副作用；须用户明确批准后使用 --allow-write。", file=sys.stderr)
         return 2
 
     try:
@@ -258,18 +349,20 @@ def _cmd_call(args: argparse.Namespace) -> int:
         print("错误：工具参数必须是 JSON 对象（例如 '{}'）。", file=sys.stderr)
         return 2
 
+    if args.preset:
+        _enforce_preset(args.preset, args.tool, parsed_args)
+
     resp = mcp_rpc(
         "tools/call",
         {"name": args.tool, "arguments": parsed_args},
-        mcp_url=args.url,
+        mcp_url=_endpoint_url(args.url, args.profile),
         timeout=args.timeout,
     )
-    if args.raw:
-        print(json.dumps(resp, ensure_ascii=False, indent=2))
-        return 0
-
     result = resp.get("result", {})
-    print(json.dumps(result, ensure_ascii=False, indent=2))
+    if not isinstance(result, dict) or result.get("isError"):
+        print(json.dumps(resp if args.raw else result, ensure_ascii=False, indent=2), file=sys.stderr)
+        return 1
+    print(json.dumps(resp if args.raw else result, ensure_ascii=False, indent=2))
     return 0
 
 
@@ -289,10 +382,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="请求超时秒数（默认：30）",
     )
 
+    parser.add_argument("--profile", choices=PROFILES, help="压缩工具发现列表；不是权限控制")
+    parser.add_argument("--preset", help="可选公开角色 slug；本地执行工具/模式白名单（宿主应固定此值）")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_manifest = sub.add_parser("manifest", help="读取公开 Manifest（无需 API Key）")
-    p_manifest.add_argument("--manifest-url", default=DEFAULT_MANIFEST_URL)
+    p_manifest.add_argument("--manifest-url", help="显式覆盖公开 manifest URL；默认从 --url 派生")
     p_manifest.add_argument("--json", action="store_true", help="输出完整 JSON")
     p_manifest.add_argument(
         "--include-all",
@@ -315,11 +410,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_call.add_argument("tool", help="工具名称，例如 market_overview")
     p_call.add_argument("arguments", nargs="?", default="{}", help="JSON 对象参数字符串（默认 '{}'）")
     p_call.add_argument("--raw", action="store_true", help="输出完整 JSON-RPC 响应包")
-    p_call.add_argument(
-        "--allow-excluded",
-        action="store_true",
-        help="允许调用默认排除的辅助工具",
-    )
+    p_call.add_argument("--allow-private", action="store_true", help="已获用户授权的私人会话")
+    p_call.add_argument("--allow-write", action="store_true", help="该次副作用已获用户明确批准")
+
     p_call.set_defaults(func=_cmd_call)
 
     return parser
@@ -330,8 +423,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     args = parser.parse_args(argv)
     try:
         return int(args.func(args))
-    except RuntimeError as exc:
-        print(f"错误：{exc}", file=sys.stderr)
+    except (RuntimeError, ValueError, OSError) as exc:
+        msg = str(exc)
+        key = os.environ.get("ALPHALOOM_API_KEY", "").strip()
+        if key:
+            msg = msg.replace(key, "[redacted]")
+        print(f"错误：{msg}", file=sys.stderr)
         return 1
 
 

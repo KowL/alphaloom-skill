@@ -19,9 +19,23 @@
 - 官方网站：<https://alphaloom.yhspark.cn/>
 - 公开 MCP 页面：<https://alphaloom.yhspark.cn/mcp>
 - 远程 Streamable HTTP MCP 地址：`https://alphaloom.yhspark.cn/api/mcp`
-- 公开 Manifest：<https://alphaloom.yhspark.cn/api/mcp/manifest>（共 11 类、42 个工具；服务端目录不等于工作流白名单。各预设保持现有最小权限白名单，本仓库全部工作流继续排除 `trade_journal_summary` 与 `trade_journal_add`）
+- 公开 Manifest：<https://alphaloom.yhspark.cn/api/mcp/manifest>（共 12 类、34 个工具；服务端目录及 Profile 不是权限控制。各预设使用公开行情最小权限白名单，本仓库全部工作流继续排除 `trade_journal_summary` 与 `trade_journal_add`）
 
 ---
+
+## v2.0.0 契约迁移（2026-12-30）
+
+本次服务端将 42 个工具合并为 34 个，**属于破坏性升级**：12 个旧名称已移除。须同步修改工具名、模式参数及返回字段解析；详见[迁移与权限说明](configs/mcp-migration-v2.md)、[实测 Schema 快照](configs/mcp-contract-v2.json)、[各角色工具和模式授权](configs/preset-permissions-v2.json)。
+
+Profile 按需减少发现列表：`intraday` 10、`review` 13、`lite` 6、`all` 34。Profile 不是调用权限控制，review 包含写入工具。12 个公开圆桌角色禁止私人账户读取和所有副作用，直连客户端支持固定 `--preset <slug>` 后筛选列表并校验调用模式；宿主须固定角色并同时强制工具与模式白名单，不可挂载无过滤通用客户端。个人工作流仅在授权的私人会话读取私人数据，明确批准后才可写入。
+
+```bash
+python3 scripts/alphaloom_client.py --profile lite manifest
+python3 scripts/alphaloom_client.py --profile intraday list --with-schema
+python3 scripts/alphaloom_client.py --preset short-term-trader list --with-schema
+```
+
+直连客户端由配置的 HTTPS 地址派生 manifest，拒绝重定向，私人读/写默认拒绝；用户对此次任务明确授权后才能用相应参数放行。竞价预期差等名称看似分析的工具也可能写入账户数据，禁止在公开圆桌使用。
 
 ## 30 秒快速开始
 
@@ -100,7 +114,7 @@ python3 scripts/alphaloom_client.py list --with-schema
 
 # 调用指定工具
 python3 scripts/alphaloom_client.py call market_overview '{}'
-python3 scripts/alphaloom_client.py call auction_expectation_diff '{}'
+python3 scripts/alphaloom_client.py call auction_monitor '{}'
 python3 scripts/alphaloom_client.py call limit_up_ladder '{}'
 ```
 
@@ -135,18 +149,18 @@ python3 scripts/build_clawhub.py --out /tmp/clawhub-selftest
 
 | # | 分类 | 名称 | 通用版 | DSH 专版 | 白名单工具数 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | 通用交易角色 | 短线交易员 | [`presets/short-term-trader.md`](presets/short-term-trader.md) | [`presets/dsh/short-term-trader.md`](presets/dsh/short-term-trader.md) | 18 |
-| 2 | 通用交易角色 | 波段交易员 | [`presets/swing-trader.md`](presets/swing-trader.md) | [`presets/dsh/swing-trader.md`](presets/dsh/swing-trader.md) | 13 |
-| 3 | 通用交易角色 | 技术分析师 | [`presets/technical-analyst.md`](presets/technical-analyst.md) | [`presets/dsh/technical-analyst.md`](presets/dsh/technical-analyst.md) | 12 |
-| 4 | 通用交易角色 | 风险审核官 | [`presets/risk-auditor.md`](presets/risk-auditor.md) | [`presets/dsh/risk-auditor.md`](presets/dsh/risk-auditor.md) | 13 |
-| 5 | 通用交易角色 | 逆向潜伏交易员 | [`presets/contrarian-trader.md`](presets/contrarian-trader.md) | [`presets/dsh/contrarian-trader.md`](presets/dsh/contrarian-trader.md) | 13 |
-| 6 | 通用交易角色 | 大势策略师 | [`presets/macro-strategist.md`](presets/macro-strategist.md) | [`presets/dsh/macro-strategist.md`](presets/dsh/macro-strategist.md) | 12 |
-| 7 | 著名交易员 | 利佛摩尔风格 | [`presets/livermore.md`](presets/livermore.md) | [`presets/dsh/livermore.md`](presets/dsh/livermore.md) | 14 |
-| 8 | 著名交易员 | 陈小群风格 | [`presets/chen-xiaoqun.md`](presets/chen-xiaoqun.md) | [`presets/dsh/chen-xiaoqun.md`](presets/dsh/chen-xiaoqun.md) | 18 |
-| 9 | 著名交易员 | 赵老哥风格 | [`presets/zhao-laoge.md`](presets/zhao-laoge.md) | [`presets/dsh/zhao-laoge.md`](presets/dsh/zhao-laoge.md) | 17 |
-| 10 | 著名交易员 | 欧奈尔风格 | [`presets/oneil.md`](presets/oneil.md) | [`presets/dsh/oneil.md`](presets/dsh/oneil.md) | 12 |
-| 11 | 著名交易员 | 米勒维尼风格 | [`presets/minervini.md`](presets/minervini.md) | [`presets/dsh/minervini.md`](presets/dsh/minervini.md) | 12 |
-| 12 | 著名交易员 | 达瓦斯风格 | [`presets/darvas.md`](presets/darvas.md) | [`presets/dsh/darvas.md`](presets/dsh/darvas.md) | 11 |
+| 1 | 通用交易角色 | 短线交易员 | [`presets/short-term-trader.md`](presets/short-term-trader.md) | [`presets/dsh/short-term-trader.md`](presets/dsh/short-term-trader.md) | 11 |
+| 2 | 通用交易角色 | 波段交易员 | [`presets/swing-trader.md`](presets/swing-trader.md) | [`presets/dsh/swing-trader.md`](presets/dsh/swing-trader.md) | 10 |
+| 3 | 通用交易角色 | 技术分析师 | [`presets/technical-analyst.md`](presets/technical-analyst.md) | [`presets/dsh/technical-analyst.md`](presets/dsh/technical-analyst.md) | 9 |
+| 4 | 通用交易角色 | 风险审核官 | [`presets/risk-auditor.md`](presets/risk-auditor.md) | [`presets/dsh/risk-auditor.md`](presets/dsh/risk-auditor.md) | 8 |
+| 5 | 通用交易角色 | 逆向潜伏交易员 | [`presets/contrarian-trader.md`](presets/contrarian-trader.md) | [`presets/dsh/contrarian-trader.md`](presets/dsh/contrarian-trader.md) | 10 |
+| 6 | 通用交易角色 | 大势策略师 | [`presets/macro-strategist.md`](presets/macro-strategist.md) | [`presets/dsh/macro-strategist.md`](presets/dsh/macro-strategist.md) | 9 |
+| 7 | 著名交易员 | 利佛摩尔风格 | [`presets/livermore.md`](presets/livermore.md) | [`presets/dsh/livermore.md`](presets/dsh/livermore.md) | 10 |
+| 8 | 著名交易员 | 陈小群风格 | [`presets/chen-xiaoqun.md`](presets/chen-xiaoqun.md) | [`presets/dsh/chen-xiaoqun.md`](presets/dsh/chen-xiaoqun.md) | 9 |
+| 9 | 著名交易员 | 赵老哥风格 | [`presets/zhao-laoge.md`](presets/zhao-laoge.md) | [`presets/dsh/zhao-laoge.md`](presets/dsh/zhao-laoge.md) | 11 |
+| 10 | 著名交易员 | 欧奈尔风格 | [`presets/oneil.md`](presets/oneil.md) | [`presets/dsh/oneil.md`](presets/dsh/oneil.md) | 9 |
+| 11 | 著名交易员 | 米勒维尼风格 | [`presets/minervini.md`](presets/minervini.md) | [`presets/dsh/minervini.md`](presets/dsh/minervini.md) | 10 |
+| 12 | 著名交易员 | 达瓦斯风格 | [`presets/darvas.md`](presets/darvas.md) | [`presets/dsh/darvas.md`](presets/dsh/darvas.md) | 9 |
 
 > 说明：12 套预设均为拟人化复盘风格（不含“每条消息贴免责尾巴”和生硬拒答）；6 位著名交易员风格方法论整理自公开著作、访谈与流传语录，不代表本人、不构成投资建议。**群聊使用建议将合规声明统一置于群公告一次即可**（可直接复制文本见 [`presets/README.md`](presets/README.md)）。
 
