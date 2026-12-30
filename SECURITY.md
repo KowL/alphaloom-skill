@@ -2,11 +2,11 @@
 
 ## Scope
 
-AlphaLoom Skill provides read-only market data, objective statistics, and historical review workflows. The discipline-guard workflow permits only explicitly user-confirmed writes to review plans, daily reviews, or alert rules; the public server catalog is broader than the workflow scope. It does not connect to brokerage accounts and does not support order placement, trading, fund transfers, or other account operations. The trade journal tools `trade_journal_summary` and `trade_journal_add` are explicitly excluded from every workflow and tool whitelist in this repository.
+AlphaLoom Skill provides read-only market data, objective statistics, and historical review workflows. The public 12 presets forbid all private account data and side effects. Private auction-review and discipline-guard workflows require explicit consent for private reads; auction expectation comparison writes verification snapshots after 09:25 or post-close and must be explicitly approved just like plan/review/alert writes. Profiles filter discovery only, not invocation; hosts must enforce both tool and merged-mode grants from configs/preset-permissions-v2.json. The server catalog is broader than the workflow scope. It does not connect to brokerage accounts and does not support order placement, trading, fund transfers, or other account operations. The trade journal tools `trade_journal_summary` and `trade_journal_add` are explicitly excluded from every workflow and tool whitelist in this repository.
 
 ## Client and Network Security
 
-`scripts/alphaloom_client.py` uses only the Python standard library and has no third-party dependencies. It makes HTTPS requests to the official `alphaloom.yhspark.cn` domain, or to an endpoint explicitly configured through `ALPHALOOM_MCP_URL`. Review any custom endpoint before use.
+`scripts/alphaloom_client.py` uses only the Python standard library and has no third-party dependencies. It makes HTTPS requests to the official `alphaloom.yhspark.cn` domain, or to an endpoint explicitly configured through `ALPHALOOM_MCP_URL`. Review any custom endpoint before use. The CLI rejects non-HTTPS URLs, embedded URL credentials and redirects; it requires --allow-private for authorized private reads and --allow-write for explicitly approved side effects. These flags are guardrails, not an authentication or authorization system.
 
 ## API Key Handling
 
@@ -24,6 +24,6 @@ Maintainers will acknowledge reports as soon as practical, investigate the affec
 
 ## 中文说明
 
-本项目提供只读行情、客观统计与历史复盘；纪律风控工作流仅在用户明确确认后写入复盘计划、每日复盘或预警规则，公开服务端目录不等于工作流权限。项目不接入券商账户，不支持交易下单或资金操作，并明确排除 `trade_journal_summary` 与 `trade_journal_add`。直连脚本仅使用 Python 标准库，通过 HTTPS 访问官方域名或用户显式配置的 `ALPHALOOM_MCP_URL`。
+本项目提供只读行情、客观统计与历史复盘；12 个公开角色禁止私人账户数据与所有副作用。私人竞价复盘、纪律风控工作流须经用户授权读取个人计划、自选股；竞价预期差在 09:25 后/盘后幂等写入核验快照，与计划、复盘、预警写入一样需明确批准。Profile 仅过滤发现列表，不限制实际调用；宿主须强制工具和模式白名单。直连客户端拒绝非 HTTPS、URL 内嵌凭据以及重定向；私人读取及副作用默认拒绝，用户分别授权后才能显式放行，不是授权系统。项目不接入券商账户，不支持交易下单或资金操作，并明确排除 `trade_journal_summary` 与 `trade_journal_add`。直连脚本仅使用 Python 标准库，通过 HTTPS 访问官方域名或用户显式配置的 `ALPHALOOM_MCP_URL`。
 
 请通过环境变量 `ALPHALOOM_API_KEY` 配置密钥；密钥仅经 HTTPS `Authorization: Bearer` 请求头发送。请勿提交、硬编码或在日志中泄露密钥。密钥可在 <https://alphaloom.yhspark.cn/mcp> 申请与吊销。敏感漏洞请使用 GitHub Security Advisories 私密反馈，非敏感问题可提交 GitHub Issue。

@@ -7,7 +7,7 @@
 - **计划基准**：2026-12-23 盘后记录的预期开盘区间、竞价量能门槛与证伪条件。
 - **对照快照**：2026-12-24 09:25 定盘数据；不使用盘中结果倒改昨日计划。
 - **市场背景**：2026-12-24 盘后统计为 65 家涨停、56 家首板、23 家炸板、14 家跌停，封板率 73.86%，两市成交约 1.20 万亿元。
-- **建议工具链**：`next_day_plan_list` → `auction_expectation_diff` → `auction_monitor` → `sector_capital_flow`；非空参数先以实时 `inputSchema` 核验。
+- **建议工具链**：`next_day_plan_list` → `auction_expectation_diff` → `auction_monitor` → `sector_capital_flow`；非空参数先以实时 `inputSchema` 核验。此链只用于经授权的私人会话；竞价预期差在 09:25 后/盘后写入核验快照，执行前须批准该次副作用，公共圆桌仅使用公开竞价数据。
 
 ## 2. 昨日计划 vs 今日竞价
 

@@ -15,7 +15,7 @@ description: Verify prior post-market plans against 09:25 call auction prints an
   python3 ../../scripts/alphaloom_client.py call <tool_name> '<json_args>'
   ```
 
-> **Schema 校验规则**：不要假设或编造未核实的 `inputSchema` 参数；首次传入非空参数前请先通过 `tools/list` 核对线上实时定义。
+> **Schema 校验规则**：不要假设或编造未核实的 `inputSchema` 参数；首次传入非空参数前请先通过 `tools/list` 核对线上实时定义；可以用发现工具查契约，但不得借 Profile 扩大当前白名单或绕过私人数据、写入授权。2026-12-30 新契约见 `../../configs/mcp-contract-v2.json`。
 
 ## 适用场景
 
@@ -25,10 +25,10 @@ description: Verify prior post-market plans against 09:25 call auction prints an
 ## 推荐调用顺序
 
 1. **校验数据状态与交易日**：调用 `data_source_status`、`market_overview` 确认交易日及快照状态。
-2. **读取昨日计划**：调用 `next_day_plan_list` 获取预设观察区间、门槛成交额/未匹配量及触发/放弃条件。
-3. **执行预期差对照**：调用 `auction_expectation_diff` 输出 `超预期 / 符合 / 不及预期 / 核按钮` 客观判定与板块共振度。
+2. **读取昨日计划（仅经用户授权的私人会话）**：调用 `next_day_plan_list` 获取预设观察区间、门槛成交额/未匹配量及触发/放弃条件。公共圆桌跳过此步。
+3. **执行预期差对照（仅私人会话且用户明确批准写入）**：`auction_expectation_diff` 在 09:25 后及盘后会幂等写回个人计划核验快照，指定 targetDate 后才能调用；公共圆桌只使用 `auction_monitor` 的市场数据，不读取或写入计划。
 4. **补充全市场竞价温度**：调用 `auction_monitor`、`sector_capital_flow` 核验昨日涨停开盘溢价与板块资金配合。
-5. **复核连板梯队与亏钱效应**：调用 `limit_stats`、`limit_up_promotion_stats`、`limit_up_ladder`、`broken_limit_pool`、`limit_down_pool`（跨日对比时补充 `multi_day_ladder`）。
+5. **复核连板梯队与亏钱效应**：通过 `market_overview`（默认 section=all，含 limitStats, promotionStats）、`limit_up_ladder`（days=1 单日、2–15 多日）与 `limit_pool`（type=zb 炸板、dt 跌停）核验；请求相同交易日。
 6. **可选个股风控核验**：对计划内重点观察标的调用 `stock_anomaly_check`、`stock_limit_up_gene`。
 
 ## 输出结构
@@ -39,7 +39,7 @@ description: Verify prior post-market plans against 09:25 call auction prints an
 4. **连板梯队与晋级/淘汰统计**（高标 → 首板，标注首次/最终封板时间与炸板次数）
 5. **合规声明**
 
-## 核对过的客观工具白名单（14 个）
+## 工具白名单（10 个，私人计划读取与快照写入需分别授权）
 
 - `data_source_status`
 - `market_overview`
@@ -47,12 +47,8 @@ description: Verify prior post-market plans against 09:25 call auction prints an
 - `auction_expectation_diff`
 - `auction_monitor`
 - `sector_capital_flow`
-- `limit_stats`
-- `limit_up_promotion_stats`
 - `limit_up_ladder`
-- `broken_limit_pool`
-- `limit_down_pool`
-- `multi_day_ladder`
+- `limit_pool`
 - `stock_anomaly_check`
 - `stock_limit_up_gene`
 

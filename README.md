@@ -19,9 +19,23 @@
 - Website: <https://alphaloom.yhspark.cn/>
 - Public MCP Directory: <https://alphaloom.yhspark.cn/mcp>
 - Remote Streamable HTTP Endpoint: `https://alphaloom.yhspark.cn/api/mcp`
-- Public Manifest: <https://alphaloom.yhspark.cn/api/mcp/manifest> (42 tools across 11 categories; the server catalog is not a workflow allowlist. Each preset retains its existing least-privilege whitelist, and all packaged workflows exclude `trade_journal_summary` and `trade_journal_add`)
+- Public Manifest: <https://alphaloom.yhspark.cn/api/mcp/manifest> (34 tools across 12 categories; the server catalog and Profiles are not access controls. Each preset uses its public-market least-privilege whitelist, and all packaged workflows exclude `trade_journal_summary` and `trade_journal_add`)
 
 ---
+
+## v2.0.0 contract migration (2026-12-30)
+
+The service consolidated 42 tools to 34. **This is a breaking change:** twelve old names were removed. Update callers, parameters and response readers together; see [migration and scope](configs/mcp-migration-v2.md), the [verified schema snapshot](configs/mcp-contract-v2.json), and [per-role tool/mode grants](configs/preset-permissions-v2.json).
+
+Use a smaller discovery profile if needed: `--profile intraday` (10), `review` (13), `lite` (6) or `all` (34). Profiles filter discovery, not invocation authorization; review includes write tools. The public 12 roles prohibit private account reads and all side effects. The CLI supports a fixed `--preset <slug>` to filter lists and constrain execution. Hosts must pin the preset and enforce both tool and mode grants; do not expose a generic unfiltered client in a public group. Personal workflows require user authorization for private reads and explicit approval for writes.
+
+```bash
+python3 scripts/alphaloom_client.py --profile lite manifest
+python3 scripts/alphaloom_client.py --profile intraday list --with-schema
+python3 scripts/alphaloom_client.py --preset short-term-trader list --with-schema
+```
+
+The CLI derives the manifest from the configured HTTPS endpoint, refuses redirects, and rejects private reads/writes unless explicitly enabled for a user-approved personal task. A tool can write account data even if its name sounds like analysis (e.g. auction expectation comparison).
 
 ## 30-Second Quick Start
 
@@ -100,7 +114,7 @@ python3 scripts/alphaloom_client.py list --with-schema
 
 # Call a tool by name with JSON arguments
 python3 scripts/alphaloom_client.py call market_overview '{}'
-python3 scripts/alphaloom_client.py call auction_expectation_diff '{}'
+python3 scripts/alphaloom_client.py call auction_monitor '{}'
 python3 scripts/alphaloom_client.py call limit_up_ladder '{}'
 ```
 
@@ -135,18 +149,18 @@ The builder copies and rewrites the umbrella skill, validates package-relative p
 
 | # | Group | Name | General | DSH Edition | Whitelisted Tools |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | 通用交易角色 | 短线交易员 | [`presets/short-term-trader.md`](presets/short-term-trader.md) | [`presets/dsh/short-term-trader.md`](presets/dsh/short-term-trader.md) | 18 |
-| 2 | 通用交易角色 | 波段交易员 | [`presets/swing-trader.md`](presets/swing-trader.md) | [`presets/dsh/swing-trader.md`](presets/dsh/swing-trader.md) | 13 |
-| 3 | 通用交易角色 | 技术分析师 | [`presets/technical-analyst.md`](presets/technical-analyst.md) | [`presets/dsh/technical-analyst.md`](presets/dsh/technical-analyst.md) | 12 |
-| 4 | 通用交易角色 | 风险审核官 | [`presets/risk-auditor.md`](presets/risk-auditor.md) | [`presets/dsh/risk-auditor.md`](presets/dsh/risk-auditor.md) | 13 |
-| 5 | 通用交易角色 | 逆向潜伏交易员 | [`presets/contrarian-trader.md`](presets/contrarian-trader.md) | [`presets/dsh/contrarian-trader.md`](presets/dsh/contrarian-trader.md) | 13 |
-| 6 | 通用交易角色 | 大势策略师 | [`presets/macro-strategist.md`](presets/macro-strategist.md) | [`presets/dsh/macro-strategist.md`](presets/dsh/macro-strategist.md) | 12 |
-| 7 | 著名交易员 | 利佛摩尔风格 | [`presets/livermore.md`](presets/livermore.md) | [`presets/dsh/livermore.md`](presets/dsh/livermore.md) | 14 |
-| 8 | 著名交易员 | 陈小群风格 | [`presets/chen-xiaoqun.md`](presets/chen-xiaoqun.md) | [`presets/dsh/chen-xiaoqun.md`](presets/dsh/chen-xiaoqun.md) | 18 |
-| 9 | 著名交易员 | 赵老哥风格 | [`presets/zhao-laoge.md`](presets/zhao-laoge.md) | [`presets/dsh/zhao-laoge.md`](presets/dsh/zhao-laoge.md) | 17 |
-| 10 | 著名交易员 | 欧奈尔风格 | [`presets/oneil.md`](presets/oneil.md) | [`presets/dsh/oneil.md`](presets/dsh/oneil.md) | 12 |
-| 11 | 著名交易员 | 米勒维尼风格 | [`presets/minervini.md`](presets/minervini.md) | [`presets/dsh/minervini.md`](presets/dsh/minervini.md) | 12 |
-| 12 | 著名交易员 | 达瓦斯风格 | [`presets/darvas.md`](presets/darvas.md) | [`presets/dsh/darvas.md`](presets/dsh/darvas.md) | 11 |
+| 1 | 通用交易角色 | 短线交易员 | [`presets/short-term-trader.md`](presets/short-term-trader.md) | [`presets/dsh/short-term-trader.md`](presets/dsh/short-term-trader.md) | 11 |
+| 2 | 通用交易角色 | 波段交易员 | [`presets/swing-trader.md`](presets/swing-trader.md) | [`presets/dsh/swing-trader.md`](presets/dsh/swing-trader.md) | 10 |
+| 3 | 通用交易角色 | 技术分析师 | [`presets/technical-analyst.md`](presets/technical-analyst.md) | [`presets/dsh/technical-analyst.md`](presets/dsh/technical-analyst.md) | 9 |
+| 4 | 通用交易角色 | 风险审核官 | [`presets/risk-auditor.md`](presets/risk-auditor.md) | [`presets/dsh/risk-auditor.md`](presets/dsh/risk-auditor.md) | 8 |
+| 5 | 通用交易角色 | 逆向潜伏交易员 | [`presets/contrarian-trader.md`](presets/contrarian-trader.md) | [`presets/dsh/contrarian-trader.md`](presets/dsh/contrarian-trader.md) | 10 |
+| 6 | 通用交易角色 | 大势策略师 | [`presets/macro-strategist.md`](presets/macro-strategist.md) | [`presets/dsh/macro-strategist.md`](presets/dsh/macro-strategist.md) | 9 |
+| 7 | 著名交易员 | 利佛摩尔风格 | [`presets/livermore.md`](presets/livermore.md) | [`presets/dsh/livermore.md`](presets/dsh/livermore.md) | 10 |
+| 8 | 著名交易员 | 陈小群风格 | [`presets/chen-xiaoqun.md`](presets/chen-xiaoqun.md) | [`presets/dsh/chen-xiaoqun.md`](presets/dsh/chen-xiaoqun.md) | 9 |
+| 9 | 著名交易员 | 赵老哥风格 | [`presets/zhao-laoge.md`](presets/zhao-laoge.md) | [`presets/dsh/zhao-laoge.md`](presets/dsh/zhao-laoge.md) | 11 |
+| 10 | 著名交易员 | 欧奈尔风格 | [`presets/oneil.md`](presets/oneil.md) | [`presets/dsh/oneil.md`](presets/dsh/oneil.md) | 9 |
+| 11 | 著名交易员 | 米勒维尼风格 | [`presets/minervini.md`](presets/minervini.md) | [`presets/dsh/minervini.md`](presets/dsh/minervini.md) | 10 |
+| 12 | 著名交易员 | 达瓦斯风格 | [`presets/darvas.md`](presets/darvas.md) | [`presets/dsh/darvas.md`](presets/dsh/darvas.md) | 9 |
 
 > Note: All 12 presets use crisp, human-like review voices without repetitive per-message disclaimers or robotic opening refusals. The 6 famous-trader styles summarize public books, interviews, and widely circulated discussions only—never impersonating real individuals. **For group chats, pin the compliance notice once in your group announcement** (ready-to-copy text in [`presets/README.md`](presets/README.md)).
 

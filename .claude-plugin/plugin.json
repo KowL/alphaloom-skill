@@ -1,7 +1,7 @@
 {
   "name": "alphaloom",
   "displayName": "AlphaLoom A-Share Review",
-  "version": "1.0.1",
+  "version": "2.0.0",
   "description": "Five objective A-share review skills with 12 trading presets and a remote MCP endpoint.",
   "author": {
     "name": "KowL",

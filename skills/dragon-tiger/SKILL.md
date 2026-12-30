@@ -15,7 +15,7 @@ description: Summarize A-share Dragon-Tiger list net flows, institutional vs. ho
   python3 ../../scripts/alphaloom_client.py call <tool_name> '<json_args>'
   ```
 
-> **Schema 校验规则**：不要假设或编造未核实的 `inputSchema` 参数；首次传入非空参数前请先通过 `tools/list` 核对线上实时定义。
+> **Schema 校验规则**：不要假设或编造未核实的 `inputSchema` 参数；首次传入非空参数前请先通过 `tools/list` 核对线上实时定义；可以用发现工具查契约，但不得借 Profile 扩大当前白名单或绕过私人数据、写入授权。2026-12-30 新契约见 `../../configs/mcp-contract-v2.json`。
 
 ## 适用场景
 
@@ -24,9 +24,9 @@ description: Summarize A-share Dragon-Tiger list net flows, institutional vs. ho
 
 ## 推荐调用顺序
 
-1. **拉取当日龙虎榜**：调用 `dragon_tiger_list` 查看净买额与关联概念。
-2. **验证昨榜今验反馈**：调用 `dragon_tiger_feedback` 统计前一日买方席位当日溢价与核按钮分布。
-3. **绘制席位结构图谱**：调用 `hot_money_seat_map`；如需单个席位历史画像（次日溢价、高开胜率、一日游率），调用 `get_hot_money_profile`。
+1. **拉取当日龙虎榜**：调用 `dragon_tiger_list`，view=board、rangeDays=1 或 3，查看净买额与关联概念。
+2. **验证昨榜今验反馈**：调用 `dragon_tiger_list`，view=feedback、date=验证交易日 T，统计 T-1 榜单买方席位当日溢价与核按钮分布。
+3. **绘制席位结构图谱**：调用 `dragon_tiger_list`，view=seat_map；如需单个席位历史画像（次日溢价、高开胜率、一日游率），调用 `get_hot_money_profile`。
 4. **叠加板位与异动风险**：按需调用 `limit_up_ladder`、`stock_anomaly_check`、`sector_capital_flow`。
 
 ## 输出结构
@@ -37,11 +37,9 @@ description: Summarize A-share Dragon-Tiger list net flows, institutional vs. ho
 4. **异动偏离值提示**
 5. **合规声明**
 
-## 核对过的客观工具白名单（7 个）
+## 核对过的客观工具白名单（5 个）
 
 - `dragon_tiger_list`
-- `dragon_tiger_feedback`
-- `hot_money_seat_map`
 - `get_hot_money_profile`
 - `stock_anomaly_check`
 - `limit_up_ladder`
