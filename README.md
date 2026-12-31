@@ -23,6 +23,29 @@
 
 ---
 
+## Guest mode (available after server rollout)
+
+Guest needs no registration or API key. Inspect the Manifest from the same MCP endpoint; `guest.enabled=true` is required, then inspect live `tools/list` schemas. If the server has not enabled Guest, register at <https://alphaloom.yhspark.cn/register> for a key. The CLI automatically uses Guest when the key is absent. Configured keys retain the existing behavior; a failed credential never falls back.
+
+- Real archived data only, from the latest 5 completed trading sessions. Missing snapshots remain unavailable. No live or synthetic substitute.
+- Defaults: 20 requests/day/IP, 6/minute and a shared global daily cap. Paused on trading days 09:15–10:30 China time.
+- Guest tools: `market_overview`, `sentiment_radar`, `limit_up_ladder` (max 5 sessions), `limit_pool`, `stock_search`, `stock_quote` (close, max 20 daily bars), `sector_capital_flow` (top 10, no drilldown), `dragon_tiger_list` (board, rangeDays=1), `auction_monitor` (historical only), `limit_up_calendar` (last 5 dates), `theme_cycle_matrix` (max 5 days/5 themes), `list_tools_catalog`, `describe_tool`.
+- Guest scope is the intersection of the live announced tools, local Guest allowlist, and pinned role/mode grants. Mark missing evidence as unavailable or ask the user to register, never escalate a role. No private account access, writes, AI generation, or advanced research.
+
+Guest CLI / manual MCP configuration:
+
+```bash
+# Leave ALPHALOOM_API_KEY unset (or run unset ALPHALOOM_API_KEY for this terminal).
+python3 scripts/alphaloom_client.py manifest
+python3 scripts/alphaloom_client.py list --with-schema
+python3 scripts/alphaloom_client.py call market_overview '{}'
+```
+
+Manual no-header configuration: [configs/mcp-guest.json](configs/mcp-guest.json). Existing keyed plugin configurations remain unchanged; use the no-header entry instead when intentionally using Guest.
+
+Four lightweight Guest skills: Market Regime, Sector Rotation, Dragon-Tiger, Auction Review. Discipline Guard requires a registered account. All 12 role presets remain freely installable but Guest restricts them to their role/mode and Guest grants intersection. Full workflows continue under the existing Free/Pro/Max entitlements.
+
+
 ## v2.0.0 contract migration (2026-12-30)
 
 The service consolidated 42 tools to 34. **This is a breaking change:** twelve old names were removed. Update callers, parameters and response readers together; see [migration and scope](configs/mcp-migration-v2.md), the [verified schema snapshot](configs/mcp-contract-v2.json), and [per-role tool/mode grants](configs/preset-permissions-v2.json).

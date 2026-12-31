@@ -17,6 +17,12 @@ description: Run objective pre-open/post-close checklist audits covering regulat
 
 > **Schema 校验规则**：不要假设或编造未核实的 `inputSchema` 参数；首次传入非空参数前请先通过 `tools/list` 核对线上实时定义；可以用发现工具查契约，但不得借 Profile 扩大当前白名单或绕过私人数据、写入授权。2026-12-30 新契约见 `../../configs/mcp-contract-v2.json`。
 
+## Guest 轻量模式（服务上线后）
+
+纪律风控仅注册账户并配置有效 Key 后运行。Guest 不运行本工作流，不调用个人计划、自选股或预警、复盘写入；请用户注册 https://alphaloom.yhspark.cn/register。
+
+无 Key 时先核对 Manifest `guest.enabled` 和实时工具清单，并遵守已固定角色的工具/模式白名单；仅真实已归档数据，近5个已收盘交易日。不可用明确说明，请勿以其他日期替代或模拟。下面是注册账户的完整模式。
+
 ## 适用场景
 
 - 盘前核对观察清单与计划触发/放弃条件是否完整、客观、可量化。

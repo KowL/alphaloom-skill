@@ -19,8 +19,6 @@ OPENCLAW_METADATA = """metadata:
     requires:
       bins:
         - python3
-      env:
-        - ALPHALOOM_API_KEY
 """
 
 RUNTIME_GUIDANCE = """## OpenClaw / Local Runtime
@@ -28,7 +26,7 @@ RUNTIME_GUIDANCE = """## OpenClaw / Local Runtime
 In OpenClaw or another MCP-capable local environment, prefer the `alphaloom` MCP tools exposed by `https://alphaloom.yhspark.cn/api/mcp`. When no MCP client is available, use the bundled zero-dependency client as the fallback:
 
 ```bash
-export ALPHALOOM_API_KEY="al_xxx"
+# Optional: export ALPHALOOM_API_KEY="al_xxx" (registered mode).
 python3 ./scripts/alphaloom_client.py manifest
 python3 ./scripts/alphaloom_client.py list --with-schema
 python3 ./scripts/alphaloom_client.py call market_overview '{}'
@@ -120,7 +118,7 @@ def validate_package(out):
     for required in (
         "name: alphaloom-a-share",
         "description:",
-        "metadata:\n  openclaw:\n    requires:\n      bins:\n        - python3\n      env:\n        - ALPHALOOM_API_KEY",
+        "metadata:\n  openclaw:\n    requires:\n      bins:\n        - python3",
     ):
         if required not in frontmatter:
             errors.append("Missing frontmatter requirement: %s" % required.splitlines()[0])

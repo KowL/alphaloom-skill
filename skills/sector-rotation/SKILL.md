@@ -17,6 +17,12 @@ description: Analyze A-share theme cycles, sector capital flows, high/low rotati
 
 > **Schema 校验规则**：不要假设或编造未核实的 `inputSchema` 参数；首次传入非空参数前请先通过 `tools/list` 核对线上实时定义；可以用发现工具查契约，但不得借 Profile 扩大当前白名单或绕过私人数据、写入授权。2026-12-30 新契约见 `../../configs/mcp-contract-v2.json`。
 
+## Guest 轻量模式（服务上线后）
+
+游客只调用 `market_overview`、`theme_cycle_matrix`（days≤5、topThemes≤5）、`sector_capital_flow`（limit=10，禁止 sectorCode/sectorName）。不调用四象限矩阵、成分股下钻、封单时间轴、连续收阳或资讯，不输出对应结论。
+
+无 Key 时先核对 Manifest `guest.enabled` 和实时工具清单，并遵守已固定角色的工具/模式白名单；仅真实已归档数据，近5个已收盘交易日。不可用明确说明，请勿以其他日期替代或模拟。下面是注册账户的完整模式。
+
 ## 适用场景
 
 - 识别当日与近 N 日主线/次主线题材、轮动节奏与高低切象限。

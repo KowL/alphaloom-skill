@@ -23,6 +23,28 @@
 
 ---
 
+## Guest 无 Key 模式（服务上线后可用）
+
+Guest 不用注册、不用 Key；需先读取同一 MCP 端点的 Manifest，确认 `guest.enabled=true`，然后用 `tools/list` 核对实际工具和 Schema。若服务尚未开放，访问 https://alphaloom.yhspark.cn/register 注册后申请 Key；不能用其他来源的公用 Key 替代。未配置 Key 时直连客户端自动进入 Guest，已有 Key 时保持原有模式，鉴权失败不会降级。
+
+- Guest 限最近5个已收盘交易日及真实已归档数据；没有快照就提示不可用，不用实时或模拟数据替代。每日20次/IP、6次/分钟，另有全局每日限额；交易日09:15–10:30暂停。
+- 匿名工具：`market_overview`、`sentiment_radar`、`limit_up_ladder`（最多5日）、`limit_pool`、`stock_search`、`stock_quote`（收盘数据、最多20根日K）、`sector_capital_flow`（前10、不下钻）、`dragon_tiger_list`（board、rangeDays=1）、`auction_monitor`（历史快照）、`limit_up_calendar`（近5日）、`theme_cycle_matrix`（最多5日/5题材）、`list_tools_catalog`、`describe_tool`。
+- 游客执行仅限实时清单、本地 Guest 白名单和已固定角色/模式权限三者交集。缺少必要证据时明确标注受限或提示注册；不跨角色扩权，不读写个人账户，不调用 AI 生成或高级研究。
+
+游客 CLI / 手工 MCP 配置：
+
+```bash
+# 不设置 ALPHALOOM_API_KEY（本终端可运行 unset ALPHALOOM_API_KEY）。
+python3 scripts/alphaloom_client.py manifest
+python3 scripts/alphaloom_client.py list --with-schema
+python3 scripts/alphaloom_client.py call market_overview '{}'
+```
+
+手工无请求头配置：[configs/mcp-guest.json](configs/mcp-guest.json)。原有带 Key 的插件配置保持不变，使用游客模式时改用无请求头配置。
+
+四个 Skill 支持轻量游客模式：大势温度计、板块轮动、龙虎榜、竞价复盘。纪律风控仅注册账户。所有12个交易角色仍可免费安装，但游客只能使用其角色权限和 Guest 白名单/模式交集，不足处需说明。完整功能保留现有 Free/Pro/Max 权益。
+
+
 ## v2.0.0 契约迁移（2026-12-30）
 
 本次服务端将 42 个工具合并为 34 个，**属于破坏性升级**：12 个旧名称已移除。须同步修改工具名、模式参数及返回字段解析；详见[迁移与权限说明](configs/mcp-migration-v2.md)、[实测 Schema 快照](configs/mcp-contract-v2.json)、[各角色工具和模式授权](configs/preset-permissions-v2.json)。

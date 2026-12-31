@@ -8,6 +8,10 @@ AlphaLoom Skill provides read-only market data, objective statistics, and histor
 
 `scripts/alphaloom_client.py` uses only the Python standard library and has no third-party dependencies. It makes HTTPS requests to the official `alphaloom.yhspark.cn` domain, or to an endpoint explicitly configured through `ALPHALOOM_MCP_URL`. Review any custom endpoint before use. The CLI rejects non-HTTPS URLs, embedded URL credentials and redirects; it requires --allow-private for authorized private reads and --allow-write for explicitly approved side effects. These flags are guardrails, not an authentication or authorization system.
 
+## Guest authorization
+
+Guest is enabled only when the endpoint explicitly advertises it in the Manifest. The CLI intersects the configured server list with a fixed local allowlist and pinned role modes; the server enforces actual authorization, archive readiness, dates and rate limits. A missing key is Guest, not a public shared credential; invalid credentials are never retried anonymously. Private reads and side effects remain prohibited without a key, even with the CLI flags.
+
 ## API Key Handling
 
 - Set `ALPHALOOM_API_KEY` through the environment or your MCP client's secret configuration.
