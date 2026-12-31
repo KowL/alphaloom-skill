@@ -146,8 +146,10 @@ def _enforce_guest(tool: str, arguments: Dict[str, Any], policy: Dict[str, Any])
     for key, maximum in bounded.get(tool, {}).items():
         if key in arguments and (type(arguments[key]) is not int or not 1 <= arguments[key] <= maximum):
             raise ValueError(f"Guest 参数 {key} 上限 {maximum}；注册后按权益使用：" + GUEST_REGISTER)
-    if tool == "sector_capital_flow" and ("sectorCode" in arguments or "sectorName" in arguments):
-        raise ValueError("Guest 不支持板块成分股下钻；注册入口：" + GUEST_REGISTER)
+    if tool == "sector_capital_flow":
+        if ("sectorCode" in arguments or "sectorName" in arguments
+                or arguments.get("category", "industry") not in ("industry", "concept")):
+            raise ValueError("Guest 仅支持行业/概念板块前10，不支持动态题材资金或成分股下钻；注册入口：" + GUEST_REGISTER)
     if tool == "dragon_tiger_list" and (arguments.get("view", "board") != "board"
                                        or arguments.get("rangeDays", 1) != 1):
         raise ValueError("Guest 仅支持龙虎榜单日个股榜；注册入口：" + GUEST_REGISTER)

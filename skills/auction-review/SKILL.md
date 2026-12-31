@@ -19,7 +19,7 @@ description: Verify prior post-market plans against 09:25 call auction prints an
 
 ## Guest 轻量模式（服务上线后）
 
-游客只调用 `market_overview`、`auction_monitor`（已收盘真实历史快照）、`limit_up_ladder`（days≤5）、`limit_pool`、`sector_capital_flow`（limit=10，禁止下钻）。不读个人计划、不做预期差核验写入、不调用私人工具；缺少快照明确标记。仅输出市场竞价温度与梯队、晋级/淘汰盘后客观统计。
+游客只调用 `market_overview`、`auction_monitor`（已收盘真实历史快照）、`limit_up_ladder`（days≤5）、`limit_pool`、`sector_capital_flow`（category=industry 或 concept、limit=10，禁止 active_theme 和下钻）。不读个人计划、不做预期差核验写入、不调用私人工具；缺少快照明确标记。保留 updatedAt、snapshotPhase、rankStatus、archiveNote；归档竞价/盘中快照不是最终收盘价，降级或缺失榜单不得补造。仅输出市场竞价温度与梯队、晋级/淘汰盘后客观统计。
 
 无 Key 时先核对 Manifest `guest.enabled` 和实时工具清单，并遵守已固定角色的工具/模式白名单；仅真实已归档数据，近5个已收盘交易日。不可用明确说明，请勿以其他日期替代或模拟。下面是注册账户的完整模式。
 

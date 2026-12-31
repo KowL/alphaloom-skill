@@ -27,9 +27,9 @@
 
 Guest needs no registration or API key. Inspect the Manifest from the same MCP endpoint; `guest.enabled=true` is required, then inspect live `tools/list` schemas. If the server has not enabled Guest, register at <https://alphaloom.yhspark.cn/register> for a key. The CLI automatically uses Guest when the key is absent. Configured keys retain the existing behavior; a failed credential never falls back.
 
-- Real archived data only, from the latest 5 completed trading sessions. Missing snapshots remain unavailable. No live or synthetic substitute.
+- Real archived data only, from the latest 5 completed trading sessions. Missing snapshots remain unavailable. No live or synthetic substitute. The quote may include up to 20 archived daily bars, the explicit exception to the 5-session history window; it is a forward-adjusted close, not a live quote. Auction snapshot phase and sector archive notes must be preserved.
 - Defaults: 20 requests/day/IP, 6/minute and a shared global daily cap. Paused on trading days 09:15–10:30 China time.
-- Guest tools: `market_overview`, `sentiment_radar`, `limit_up_ladder` (max 5 sessions), `limit_pool`, `stock_search`, `stock_quote` (close, max 20 daily bars), `sector_capital_flow` (top 10, no drilldown), `dragon_tiger_list` (board, rangeDays=1), `auction_monitor` (historical only), `limit_up_calendar` (last 5 dates), `theme_cycle_matrix` (max 5 days/5 themes), `list_tools_catalog`, `describe_tool`.
+- Guest tools: `market_overview`, `sentiment_radar`, `limit_up_ladder` (max 5 sessions), `limit_pool`, `stock_search`, `stock_quote` (close, max 20 daily bars), `sector_capital_flow` (industry/concept only, top 10, no drilldown), `dragon_tiger_list` (board, rangeDays=1), `auction_monitor` (historical only), `limit_up_calendar` (last 5 dates), `theme_cycle_matrix` (max 5 days/5 themes), `list_tools_catalog`, `describe_tool`.
 - Guest scope is the intersection of the live announced tools, local Guest allowlist, and pinned role/mode grants. Mark missing evidence as unavailable or ask the user to register, never escalate a role. No private account access, writes, AI generation, or advanced research.
 
 Guest CLI / manual MCP configuration:

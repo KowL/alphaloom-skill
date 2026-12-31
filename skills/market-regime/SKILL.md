@@ -19,7 +19,7 @@ description: Assess A-share market breadth, six-dimension sentiment radar, limit
 
 ## Guest 轻量模式（服务上线后）
 
-游客只调用 `market_overview`、`sentiment_radar`、`limit_up_calendar`、`theme_cycle_matrix`（days=5、topThemes=5）、`limit_up_ladder`（days≤5）。使用 market_overview 确认历史交易日与就绪状态；不调用 data_source_status 或 stock_hot_rank，不输出未核实热度/状态。
+游客只调用 `market_overview`、`sentiment_radar`、`limit_up_calendar`、`theme_cycle_matrix`（days=5、topThemes=5）、`limit_up_ladder`（days≤5）。使用 market_overview 确认历史交易日与就绪状态；不调用 data_source_status 或 stock_hot_rank，不输出未核实热度/状态。日历仅对应月份与近5个已收盘交易日交集；题材矩阵最早交易日的晋级率可能为 null，明确标注缺失而非0；保留 scoreBasis 与 archiveNote，不混淆情绪雷达、日历和题材评分。
 
 无 Key 时先核对 Manifest `guest.enabled` 和实时工具清单，并遵守已固定角色的工具/模式白名单；仅真实已归档数据，近5个已收盘交易日。不可用明确说明，请勿以其他日期替代或模拟。下面是注册账户的完整模式。
 

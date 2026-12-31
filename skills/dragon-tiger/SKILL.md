@@ -19,7 +19,7 @@ description: Summarize A-share Dragon-Tiger list net flows, institutional vs. ho
 
 ## Guest 轻量模式（服务上线后）
 
-游客只调用 `dragon_tiger_list`（view=board、rangeDays=1）、`limit_up_ladder`（days≤5）、`sector_capital_flow`（limit=10，禁止下钻）。仅输出基础榜单与市场背景；不调用反馈、席位画像或异动测算。
+游客只调用 `dragon_tiger_list`（view=board、rangeDays=1）、`limit_up_ladder`（days≤5）、`sector_capital_flow`（category=industry 或 concept、limit=10，禁止 active_theme 和下钻）。仅输出基础榜单与市场背景；不调用反馈、席位画像或异动测算。
 
 无 Key 时先核对 Manifest `guest.enabled` 和实时工具清单，并遵守已固定角色的工具/模式白名单；仅真实已归档数据，近5个已收盘交易日。不可用明确说明，请勿以其他日期替代或模拟。下面是注册账户的完整模式。
 

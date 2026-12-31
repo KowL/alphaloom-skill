@@ -242,7 +242,7 @@ class GuestTest(unittest.TestCase):
             self.assertEqual(rpc.call_args.kwargs["mcp_url"],"https://example.test/api/mcp?profile=lite")
 
     def test_old_server_fails_without_business_request(self):
-        for manifest in ({}, {"guest":{"enabled":False}}, {"guest":{"enabled":True,"toolNames":"bad"}}):
+        for manifest in ({}, {"guest":{**self.policy["guest"],"enabled":False}}, {"guest":{"enabled":True,"toolNames":"bad"}}):
             with patch.object(client,"fetch_manifest",return_value=manifest),patch.object(client,"mcp_rpc") as rpc:
                 for args in (["call","market_overview"],["list"]):
                     status, _, err = self.run_cli(args)
@@ -270,6 +270,7 @@ class GuestTest(unittest.TestCase):
             ["call","limit_up_ladder",'{"days":6}'],
             ["call","sector_capital_flow",'{"sectorName":"光纤"}'],
             ["call","sector_capital_flow",'{"limit":11}'],
+            ["call","sector_capital_flow",'{"category":"active_theme"}'],
             ["call","dragon_tiger_list",'{"view":"feedback"}'],
             ["call","dragon_tiger_list",'{"rangeDays":3}'],
             ["call","theme_cycle_matrix",'{"days":6}'],
@@ -289,3 +290,10 @@ class GuestTest(unittest.TestCase):
             fetch.assert_not_called()
             rpc.assert_called_once()
             self.assertEqual(rpc.call_args.kwargs["api_key"],"invalid-key")
+
+    def test_sector_guest_industry_and_concept_allowed(self):
+        with patch.object(client,"fetch_manifest",return_value=self.policy),patch.object(client,"mcp_rpc",return_value={"result":{"content":[]}}) as rpc:
+            for category in ("industry", "concept"):
+                argv=["call","sector_capital_flow",json.dumps({"category":category,"limit":10})]
+                self.assertEqual(self.run_cli(argv)[0],0)
+                self.assertEqual(rpc.call_args.args[1]["arguments"]["category"],category)
