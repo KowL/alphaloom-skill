@@ -1,6 +1,7 @@
 import contextlib
 import io
 import json
+import os
 import re
 import sys
 import tempfile
@@ -118,12 +119,21 @@ class ContractTest(unittest.TestCase):
         for name in ("server.json", ".claude-plugin/plugin.json", ".claude-plugin/marketplace.json",
                      ".cursor-plugin/plugin.json", ".cursor-plugin/marketplace.json"):
             obj = json.loads((ROOT / name).read_text())
-            self.assertEqual(obj.get("version") or obj["metadata"]["version"], "2.0.0")
+            self.assertEqual(obj.get("version") or obj["metadata"]["version"], "2.1.0")
         for name in ("README.md", "README.zh-CN.md", "presets/README.md"):
             text = (ROOT / name).read_text()
             for slug, policy in POLICIES.items():
                 row = next(line for line in text.splitlines() if "/dsh/" + slug + ".md" in line or "](dsh/" + slug + ".md)" in line)
                 self.assertTrue(row.endswith("| " + str(len(policy["tools"])) + " |"), (name, slug, row))
+
+    def test_guest_release_metadata(self):
+        self.assertEqual(CONTRACT["skillVersion"], "2.1.0")
+        server = json.loads((ROOT / "server.json").read_text())
+        auth = server["remotes"][0]["headers"][0]
+        self.assertEqual(auth["name"], "Authorization")
+        self.assertIs(auth["isRequired"], False)
+        self.assertIs(auth["isSecret"], True)
+        self.assertIn("2.1.0", client.USER_AGENT)
 
     def test_package_contains_contract_and_modes(self):
         with tempfile.TemporaryDirectory(prefix="alphaloom-v2-test-") as tmp:
@@ -135,6 +145,11 @@ class ContractTest(unittest.TestCase):
 
 
 class ClientTest(unittest.TestCase):
+    def setUp(self):
+        self.env = patch.dict(os.environ, {"ALPHALOOM_API_KEY": "test-key"}, clear=False)
+        self.env.start()
+        self.addCleanup(self.env.stop)
+
     def main(self, args):
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             return client.main(args)
@@ -192,14 +207,102 @@ class ClientTest(unittest.TestCase):
             self.assertEqual(self.main(["call","auction_expectation_diff","--allow-private","--allow-write"]), 0)
             rpc.assert_called_once()
 
-    def test_list_filters_preset_and_uses_anonymous_discovery(self):
+    def test_list_filters_preset_and_uses_keyed_discovery(self):
         fake = {"result":{"tools":[{"name":x} for x in CATALOG]}}
         stream = io.StringIO()
         with patch.object(client,"mcp_rpc",return_value=fake) as rpc, contextlib.redirect_stdout(stream):
             self.assertEqual(client.main(["--preset","technical-analyst","list","--json"]),0)
         self.assertEqual({t["name"] for t in json.loads(stream.getvalue())}, set(POLICIES["technical-analyst"]["tools"]))
-        self.assertEqual(rpc.call_args.kwargs["api_key"], "")
+        self.assertEqual(rpc.call_args.kwargs["api_key"], "test-key")
 
     def test_no_redirect(self):
         h=client._RejectRedirects()
         self.assertIsNone(h.redirect_request(None, None, 302, "", {}, "https://example.test"))
+
+
+class GuestTest(unittest.TestCase):
+    def setUp(self):
+        env = patch.dict(os.environ, {"ALPHALOOM_API_KEY": ""}, clear=False)
+        env.start()
+        self.addCleanup(env.stop)
+        self.policy = {"guest":{"enabled":True,"toolNames":sorted(client.GUEST_TOOLS),
+                               "dailyLimit":20,"rpmLimit":6,"globalDailyLimit":1000,
+                               "historyTradingDays":5,"morningBlocked":True}}
+
+    def run_cli(self, argv):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            status = client.main(argv)
+        return status, out.getvalue(), err.getvalue()
+
+    def test_guest_contract_local_scope(self):
+        self.assertEqual(len(client.GUEST_TOOLS), 13)
+        self.assertFalse(client.GUEST_TOOLS & (PRIVATE | WRITES))
+        self.assertTrue(client.GUEST_TOOLS <= CATALOG.keys())
+        config = json.loads((ROOT/"configs/mcp-guest.json").read_text())
+        self.assertNotIn("headers", config["mcpServers"]["alphaloom"])
+
+    def test_nokey_call_with_same_origin_manifest(self):
+        with patch.object(client,"fetch_manifest",return_value=self.policy) as fetch, patch.object(client,"mcp_rpc",return_value={"result":{"content":[]}}) as rpc:
+            status, _, err = self.run_cli(["--url","https://example.test/api/mcp","--profile","lite","call","market_overview"])
+            self.assertEqual(status,0,err)
+            self.assertEqual(fetch.call_args.args[0],"https://example.test/api/mcp/manifest?profile=lite")
+            self.assertEqual(rpc.call_args.kwargs["api_key"],"")
+            self.assertEqual(rpc.call_args.kwargs["mcp_url"],"https://example.test/api/mcp?profile=lite")
+
+    def test_old_server_fails_without_business_request(self):
+        for manifest in ({}, {"guest":{**self.policy["guest"],"enabled":False}}, {"guest":{"enabled":True,"toolNames":"bad"}}):
+            with patch.object(client,"fetch_manifest",return_value=manifest),patch.object(client,"mcp_rpc") as rpc:
+                for args in (["call","market_overview"],["list"]):
+                    status, _, err = self.run_cli(args)
+                    self.assertNotEqual(status,0)
+                    self.assertIn(client.GUEST_REGISTER,err)
+                rpc.assert_not_called()
+
+    def test_list_intersection_cannot_expand_guest_or_preset(self):
+        fake = {"result":{"tools":[{"name":x} for x in CATALOG]}}
+        self.policy["guest"]["toolNames"].append("watchlist_list")
+        self.policy["guest"]["toolNames"].remove("stock_quote")
+        with patch.object(client,"fetch_manifest",return_value=self.policy),patch.object(client,"mcp_rpc",return_value=fake) as rpc:
+            status,out,_ = self.run_cli(["--preset","technical-analyst","list","--json"])
+            self.assertEqual(status,0)
+            expected = client.GUEST_TOOLS & set(POLICIES["technical-analyst"]["tools"]) - {"stock_quote"}
+            self.assertEqual({t["name"] for t in json.loads(out)},expected)
+            self.assertEqual(rpc.call_args.kwargs["api_key"],"")
+
+    def test_guest_denials_and_flags(self):
+        cases = [
+            ["call","next_day_plan_list","--allow-private"],
+            ["call","auction_expectation_diff","--allow-private","--allow-write"],
+            ["call","ai_market_brief","--allow-write"],
+            ["call","stock_quote",'{"code":"600519","klineLimit":21}'],
+            ["call","limit_up_ladder",'{"days":6}'],
+            ["call","sector_capital_flow",'{"sectorName":"光纤"}'],
+            ["call","sector_capital_flow",'{"limit":11}'],
+            ["call","sector_capital_flow",'{"category":"active_theme"}'],
+            ["call","dragon_tiger_list",'{"view":"feedback"}'],
+            ["call","dragon_tiger_list",'{"rangeDays":3}'],
+            ["call","theme_cycle_matrix",'{"days":6}'],
+            ["call","theme_cycle_matrix",'{"topThemes":6}'],
+            ["call","describe_tool",'{"tool_name":"watchlist_list"}'],
+            ["--preset","short-term-trader","call","limit_pool",'{"type":"zt"}'],
+        ]
+        with patch.object(client,"fetch_manifest",return_value=self.policy),patch.object(client,"mcp_rpc") as rpc:
+            for args in cases:
+                self.assertNotEqual(self.run_cli(args)[0],0,args)
+            rpc.assert_not_called()
+
+    def test_key_rejection_does_not_fall_back(self):
+        with patch.dict(os.environ,{"ALPHALOOM_API_KEY":"invalid-key"}),patch.object(client,"fetch_manifest") as fetch,patch.object(client,"mcp_rpc",side_effect=RuntimeError("HTTP 401")) as rpc:
+            status,_,_ = self.run_cli(["call","market_overview"])
+            self.assertNotEqual(status,0)
+            fetch.assert_not_called()
+            rpc.assert_called_once()
+            self.assertEqual(rpc.call_args.kwargs["api_key"],"invalid-key")
+
+    def test_sector_guest_industry_and_concept_allowed(self):
+        with patch.object(client,"fetch_manifest",return_value=self.policy),patch.object(client,"mcp_rpc",return_value={"result":{"content":[]}}) as rpc:
+            for category in ("industry", "concept"):
+                argv=["call","sector_capital_flow",json.dumps({"category":category,"limit":10})]
+                self.assertEqual(self.run_cli(argv)[0],0)
+                self.assertEqual(rpc.call_args.args[1]["arguments"]["category"],category)

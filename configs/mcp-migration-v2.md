@@ -1,6 +1,6 @@
 # MCP v2.0.0 客户端迁移 / Client migration (2026-12-30)
 
-AlphaLoom service change: 42 → 34 tools, 12 old names removed, 4 new names added: `limit_pool`, `limit_up_seal`, `list_tools_catalog`, `describe_tool`. This Skill release is v2.0.0; the MCP server's self-reported version is currently still 0.1.0. Do not infer the working contract from that version alone.
+AlphaLoom service change: 42 → 34 tools, 12 old names removed, 4 new names added: `limit_pool`, `limit_up_seal`, `list_tools_catalog`, `describe_tool`. The original contract migration was released as Skill v2.0.0; the MCP server's self-reported version is currently still 0.1.0. Do not infer the working contract from that version alone.
 
 The [schema snapshot](mcp-contract-v2.json) was obtained from the public manifest and anonymous JSON-RPC tools/list on December 30; `all=34`, `intraday=10`, `review=13`, `lite=6` were cross-checked. The official default remains `https://alphaloom.yhspark.cn/api/mcp`. A custom endpoint must be explicitly selected, verified over HTTPS, and never selected as a silent fallback. Live tools/list and actual dated readiness always take precedence over the snapshot.
 

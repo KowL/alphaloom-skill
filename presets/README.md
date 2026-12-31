@@ -4,6 +4,12 @@
 - 顶层 `presets/*.md`：通用版，适合 ChatGPT / Claude / Gemini / Cursor / Cherry Studio / LobeChat。
 - 子目录 `presets/dsh/*.md`：DSH Agent 专版，包含标准 YAML frontmatter、`System Prompt`、**Few-shot 群聊示范** 与**按线上 34 工具契约核对的公开行情最小权限 MCP 工具及模式白名单**（排除 `trade_journal_summary` 与 `trade_journal_add`）。
 
+## Guest 游客模式（服务上线后）
+
+四个 Skill 支持轻量游客模式：大势温度计、板块轮动、龙虎榜、竞价复盘。纪律风控仅注册账户。所有12个交易角色仍可免费安装，但游客只能使用其角色权限和 Guest 白名单/模式交集，不足处需说明。完整功能保留现有 Free/Pro/Max 权益。
+
+固定 Host 的原角色工具与合并模式权限不变；再与实时 Guest 工具清单及本地 Guest 白名单求交集。无 Key 请使用 `../configs/mcp-guest.json` 的无鉴权配置，或 CLI 不设 Key；Manifest 未声明启用 Guest 时须注册，不尝试其他公共 Key。
+
 ## 10 秒挂载指南
 
 ### 1. ChatGPT / Claude / Gemini（网页或桌面端）

@@ -7,7 +7,7 @@ AlphaLoom 远程 Streamable HTTP MCP 零依赖直连客户端。
 也无需配置 Cursor / Claude Desktop 等 MCP 客户端即可直接调用取数。
 
 环境变量：
-  ALPHALOOM_API_KEY   业务调用必填（manifest、list 可匿名），格式如 al_xxx
+  ALPHALOOM_API_KEY   可选；未设置时使用已上线的 Guest 只读能力，格式如 al_xxx
   ALPHALOOM_MCP_URL   可选，默认 https://alphaloom.yhspark.cn/api/mcp
 
 示例：
@@ -33,12 +33,20 @@ from typing import Any, Dict, List, Optional, Tuple
 
 DEFAULT_MCP_URL = "https://alphaloom.yhspark.cn/api/mcp"
 DEFAULT_MANIFEST_URL = "https://alphaloom.yhspark.cn/api/mcp/manifest"
-USER_AGENT = "alphaloom-skill-client/2.0.0 (Python-urllib)"
+USER_AGENT = "alphaloom-skill-client/2.1.0 (Python-urllib)"
 PROFILES = ("all", "intraday", "review", "lite")
 PRIVATE_TOOLS = {"watchlist_list", "next_day_plan_list", "auction_expectation_diff"}
 CONTRACT_FILE = Path(__file__).resolve().parent.parent / "configs" / "mcp-contract-v2.json"
 PRESET_FILE = CONTRACT_FILE.with_name("preset-permissions-v2.json")
 EXCLUDED_WORKFLOW_TOOLS = {"trade_journal_summary", "trade_journal_add"}
+GUEST_TOOLS = frozenset({
+    "market_overview", "sentiment_radar", "limit_up_ladder", "limit_pool",
+    "stock_search", "stock_quote", "sector_capital_flow", "dragon_tiger_list",
+    "auction_monitor", "limit_up_calendar", "theme_cycle_matrix",
+    "list_tools_catalog", "describe_tool",
+})
+GUEST_REGISTER = "https://alphaloom.yhspark.cn/register"
+
 
 
 class _RejectRedirects(urllib.request.HTTPRedirectHandler):
@@ -108,17 +116,45 @@ def _enforce_preset(slug: str, tool: str, arguments: Dict[str, Any]) -> None:
 
 
 def _get_api_key() -> str:
-    key = os.environ.get("ALPHALOOM_API_KEY", "").strip()
-    if not key:
-        print(
-            "错误：未检测到环境变量 ALPHALOOM_API_KEY。\n"
-            "请先登录 https://alphaloom.yhspark.cn/ 前往 /mcp 页面生成 API Key（al_ 开头），"
-            "并在终端执行：\n"
-            '  export ALPHALOOM_API_KEY="al_xxx"',
-            file=sys.stderr,
-        )
-        sys.exit(2)
-    return key
+    return os.environ.get("ALPHALOOM_API_KEY", "").strip()
+
+
+def _guest_policy(endpoint: str, timeout: int) -> Dict[str, Any]:
+    """Guest 能力由本地白名单与同一 HTTPS 服务的实时声明交集决定，绝不扩权。"""
+    data = fetch_manifest(_endpoint_url(endpoint, manifest=True), timeout=timeout)
+    guest = data.get("guest") if isinstance(data, dict) else None
+    if not isinstance(guest, dict) or guest.get("enabled") is not True:
+        raise ValueError("此服务尚未启用 Guest 无 Key 业务调用；请注册并配置 API Key：" + GUEST_REGISTER)
+    names = guest.get("toolNames")
+    if not isinstance(names, list) or not all(isinstance(n, str) for n in names):
+        raise ValueError("服务 Guest 契约缺失或无效，请核对版本；注册入口：" + GUEST_REGISTER)
+    return guest
+
+
+def _guest_tools(policy: Dict[str, Any]):
+    return GUEST_TOOLS.intersection(policy["toolNames"])
+
+
+def _enforce_guest(tool: str, arguments: Dict[str, Any], policy: Dict[str, Any]) -> None:
+    if tool not in _guest_tools(policy):
+        raise ValueError("Guest 无此工具权限；注册后按会员权益使用：" + GUEST_REGISTER)
+    # 日期、归档就绪和限额必须由服务端验证；本地只提前拒绝明确的模式或参数越界。
+    bounded = {"stock_quote": {"klineLimit": 20},
+               "limit_up_ladder": {"days": 5},
+               "sector_capital_flow": {"limit": 10},
+               "theme_cycle_matrix": {"days": 5, "topThemes": 5}}
+    for key, maximum in bounded.get(tool, {}).items():
+        if key in arguments and (type(arguments[key]) is not int or not 1 <= arguments[key] <= maximum):
+            raise ValueError(f"Guest 参数 {key} 上限 {maximum}；注册后按权益使用：" + GUEST_REGISTER)
+    if tool == "sector_capital_flow":
+        if ("sectorCode" in arguments or "sectorName" in arguments
+                or arguments.get("category", "industry") not in ("industry", "concept")):
+            raise ValueError("Guest 仅支持行业/概念板块前10，不支持动态题材资金或成分股下钻；注册入口：" + GUEST_REGISTER)
+    if tool == "dragon_tiger_list" and (arguments.get("view", "board") != "board"
+                                       or arguments.get("rangeDays", 1) != 1):
+        raise ValueError("Guest 仅支持龙虎榜单日个股榜；注册入口：" + GUEST_REGISTER)
+    if tool == "describe_tool" and arguments.get("tool_name") not in _guest_tools(policy):
+        raise ValueError("Guest 仅查询游客工具说明；注册入口：" + GUEST_REGISTER)
 
 
 def _parse_sse_or_json(raw_body: str, content_type: str) -> Dict[str, Any]:
@@ -173,7 +209,7 @@ def _format_http_error(code: int, body: str) -> str:
     if code == 429:
         return (
             f"HTTP 429 触发限流或早盘暂停：{detail or '请求过于频繁或当前处于额度限制窗口'}。\n"
-            "提示：Free 体验版为 50 次/天、30 RPM，且在交易日 09:15–10:30 暂停服务；"
+            "提示：Guest 默认 20 次/天/IP、6 RPM（另有全局额度）；已注册 Free 为 50 次/天、30 RPM，两档在交易日 09:15–10:30 暂停服务；"
             "如需早盘及更高额度，可前往 https://alphaloom.yhspark.cn/mcp 查看 Pro/Max 方案。"
         )
     if code == 403:
@@ -195,7 +231,7 @@ def mcp_rpc(
 ) -> Dict[str, Any]:
     """向远程 Streamable HTTP MCP 端点发送单次 JSON-RPC POST 请求。"""
     mcp_url = _endpoint_url(mcp_url)
-    key = api_key if api_key is not None else (os.environ.get("ALPHALOOM_API_KEY", "").strip() if method == "tools/list" else _get_api_key())
+    key = api_key if api_key is not None else _get_api_key()
     payload: Dict[str, Any] = {
         "jsonrpc": "2.0",
         "id": request_id,
@@ -277,6 +313,15 @@ def _cmd_manifest(args: argparse.Namespace) -> int:
     print(f"版本：{data.get('version', 'unknown')}")
     print(f"端点：{data.get('endpoint', DEFAULT_MCP_URL)}")
     print(f"线上工具总数：{data.get('toolCount', len(data.get('tools', [])))}（当前显示：{len(tools)}）")
+    guest = data.get("guest", {})
+    if (isinstance(guest, dict) and guest.get("enabled") is True
+            and isinstance(guest.get("toolNames"), list)
+            and all(isinstance(n, str) for n in guest["toolNames"])):
+        print(f"Guest 无 Key：{len(GUEST_TOOLS.intersection(guest.get('toolNames', [])))} 个工具；"
+              f"{guest.get('dailyLimit', '?')} 次/天/IP、{guest.get('rpmLimit', '?')} RPM；"
+              f"最近 {guest.get('historyTradingDays', '?')} 个已收盘交易日")
+    else:
+        print("Guest 尚未启用；业务调用需注册 Key。")
     tiers = data.get("tiers", [])
     if tiers:
         print("\n额度分层：")
@@ -295,12 +340,17 @@ def _cmd_manifest(args: argparse.Namespace) -> int:
 
 
 def _cmd_list(args: argparse.Namespace) -> int:
-    resp = mcp_rpc("tools/list", {}, mcp_url=_endpoint_url(args.url, args.profile), timeout=args.timeout, api_key="")
+    endpoint = _endpoint_url(args.url, args.profile)
+    key = _get_api_key()
+    guest = _guest_policy(endpoint, args.timeout) if not key else None
+    resp = mcp_rpc("tools/list", {}, mcp_url=endpoint, timeout=args.timeout, api_key=key)
     result = resp.get("result", {})
     tools: List[Dict[str, Any]] = result.get("tools", []) if isinstance(result, dict) else []
     if not args.include_all:
         tools = [t for t in tools if t.get("name") not in EXCLUDED_WORKFLOW_TOOLS]
 
+    if guest is not None:
+        tools = [t for t in tools if t.get("name") in _guest_tools(guest)]
     if args.preset:
         allowed = set(_preset_policy(args.preset)["tools"])
         tools = [t for t in tools if t.get("name") in allowed]
@@ -352,11 +402,18 @@ def _cmd_call(args: argparse.Namespace) -> int:
     if args.preset:
         _enforce_preset(args.preset, args.tool, parsed_args)
 
+    endpoint = _endpoint_url(args.url, args.profile)
+    key = _get_api_key()
+    if not key:
+        if args.tool not in GUEST_TOOLS:
+            raise ValueError("Guest 无此工具权限；注册后按会员权益使用：" + GUEST_REGISTER)
+        _enforce_guest(args.tool, parsed_args, _guest_policy(endpoint, args.timeout))
     resp = mcp_rpc(
         "tools/call",
         {"name": args.tool, "arguments": parsed_args},
-        mcp_url=_endpoint_url(args.url, args.profile),
+        mcp_url=endpoint,
         timeout=args.timeout,
+        api_key=key,
     )
     result = resp.get("result", {})
     if not isinstance(result, dict) or result.get("isError"):

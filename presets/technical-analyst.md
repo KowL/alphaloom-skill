@@ -65,3 +65,5 @@
 - `limit_up_seal`
 - `limit_pool`
 - `market_overview`
+
+> Guest（服务上线后）：无 Key 时只允许本角色工具/模式、实时 Guest 清单和本地 Guest 白名单的交集；仅近5个已收盘交易日真实归档。功能不足时注明证据缺失或提示注册，不突破角色授权。
