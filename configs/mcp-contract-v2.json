@@ -1,6 +1,6 @@
 {
   "contractVersion": "2026-12-30",
-  "skillVersion": "2.0.0",
+  "skillVersion": "2.1.0",
   "endpoint": "https://alphaloom.yhspark.cn/api/mcp",
   "serverVersion": "0.1.0",
   "profiles": {

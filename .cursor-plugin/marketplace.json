@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "AlphaLoom objective A-share review workflows and trading presets.",
-    "version": "2.0.0"
+    "version": "2.1.0"
   },
   "plugins": [
     {

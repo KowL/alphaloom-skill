@@ -33,7 +33,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 DEFAULT_MCP_URL = "https://alphaloom.yhspark.cn/api/mcp"
 DEFAULT_MANIFEST_URL = "https://alphaloom.yhspark.cn/api/mcp/manifest"
-USER_AGENT = "alphaloom-skill-client/2.0.0 (Python-urllib)"
+USER_AGENT = "alphaloom-skill-client/2.1.0 (Python-urllib)"
 PROFILES = ("all", "intraday", "review", "lite")
 PRIVATE_TOOLS = {"watchlist_list", "next_day_plan_list", "auction_expectation_diff"}
 CONTRACT_FILE = Path(__file__).resolve().parent.parent / "configs" / "mcp-contract-v2.json"

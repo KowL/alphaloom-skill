@@ -23,7 +23,7 @@
 
 ---
 
-## Guest 无 Key 模式（服务上线后可用）
+## v2.1.0 Guest 无 Key 模式（需服务端上线）
 
 Guest 不用注册、不用 Key；需先读取同一 MCP 端点的 Manifest，确认 `guest.enabled=true`，然后用 `tools/list` 核对实际工具和 Schema。若服务尚未开放，访问 https://alphaloom.yhspark.cn/register 注册后申请 Key；不能用其他来源的公用 Key 替代。未配置 Key 时直连客户端自动进入 Guest，已有 Key 时保持原有模式，鉴权失败不会降级。
 

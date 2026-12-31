@@ -23,7 +23,7 @@
 
 ---
 
-## Guest mode (available after server rollout)
+## v2.1.0 Guest mode (requires server rollout)
 
 Guest needs no registration or API key. Inspect the Manifest from the same MCP endpoint; `guest.enabled=true` is required, then inspect live `tools/list` schemas. If the server has not enabled Guest, register at <https://alphaloom.yhspark.cn/register> for a key. The CLI automatically uses Guest when the key is absent. Configured keys retain the existing behavior; a failed credential never falls back.
 

@@ -119,12 +119,21 @@ class ContractTest(unittest.TestCase):
         for name in ("server.json", ".claude-plugin/plugin.json", ".claude-plugin/marketplace.json",
                      ".cursor-plugin/plugin.json", ".cursor-plugin/marketplace.json"):
             obj = json.loads((ROOT / name).read_text())
-            self.assertEqual(obj.get("version") or obj["metadata"]["version"], "2.0.0")
+            self.assertEqual(obj.get("version") or obj["metadata"]["version"], "2.1.0")
         for name in ("README.md", "README.zh-CN.md", "presets/README.md"):
             text = (ROOT / name).read_text()
             for slug, policy in POLICIES.items():
                 row = next(line for line in text.splitlines() if "/dsh/" + slug + ".md" in line or "](dsh/" + slug + ".md)" in line)
                 self.assertTrue(row.endswith("| " + str(len(policy["tools"])) + " |"), (name, slug, row))
+
+    def test_guest_release_metadata(self):
+        self.assertEqual(CONTRACT["skillVersion"], "2.1.0")
+        server = json.loads((ROOT / "server.json").read_text())
+        auth = server["remotes"][0]["headers"][0]
+        self.assertEqual(auth["name"], "Authorization")
+        self.assertIs(auth["isRequired"], False)
+        self.assertIs(auth["isSecret"], True)
+        self.assertIn("2.1.0", client.USER_AGENT)
 
     def test_package_contains_contract_and_modes(self):
         with tempfile.TemporaryDirectory(prefix="alphaloom-v2-test-") as tmp:

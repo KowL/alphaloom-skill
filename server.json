@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.KowL/alphaloom-mcp",
   "description": "Objective A-share market reviews, auction expectations, limit-up ladders, and sentiment statistics.",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "websiteUrl": "https://alphaloom.yhspark.cn/mcp",
   "repository": {
     "url": "https://github.com/KowL/alphaloom-skill",
@@ -15,8 +15,8 @@
       "headers": [
         {
           "name": "Authorization",
-          "description": "Bearer API key (format: Bearer al_xxx). Generate at https://alphaloom.yhspark.cn/mcp.",
-          "isRequired": true,
+          "description": "Optional Bearer API key for registered mode. Omit header for limited Guest access; generate at https://alphaloom.yhspark.cn/mcp.",
+          "isRequired": false,
           "isSecret": true
         }
       ]
