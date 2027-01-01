@@ -23,7 +23,97 @@
 
 ---
 
-## v2.1.0 Guest mode (requires server rollout)
+## 30-Second Quick Start: No Account or Key
+
+### 1. Install the Skill (optional)
+
+```bash
+npx skills add kowl/alphaloom-skill
+```
+
+The Skill supplies review instructions and workflows; installing it does not connect the MCP server. Clients with native MCP support can proceed directly to the next step.
+
+### 2. Connect Guest MCP (no account required)
+
+Copy [configs/mcp-guest.json](configs/mcp-guest.json). Use the remote HTTP / Streamable HTTP type supported by your client. **Omit Authorization completely, including empty Bearer headers and placeholders.**
+
+```json
+{
+  "mcpServers": {
+    "alphaloom": {
+      "type": "streamable-http",
+      "url": "https://alphaloom.yhspark.cn/api/mcp"
+    }
+  }
+}
+```
+
+For Codex CLI:
+
+```bash
+codex mcp add alphaloom --url https://alphaloom.yhspark.cn/api/mcp
+```
+
+### 3. Make your first real call
+
+After connecting, ask your AI:
+
+> Use AlphaLoom to fetch the market overview for the most recent completed trading day. State the date, limit-up count, limit-down count and seal rate only. Report missing data explicitly; do not make predictions.
+
+Or, from the root of a downloaded copy of this repository:
+
+```bash
+unset ALPHALOOM_API_KEY
+python3 scripts/alphaloom_client.py call market_overview '{}'
+```
+
+Verified historical example (2026-12-31, post-close archive): 80 limit-ups, 16 limit-downs and an 81.63% seal rate. Actual results vary by archive date; this example is not a live quote.
+
+Guest includes 13 read-only tools and four lightweight skills, with 20 requests/day/IP, 6/minute and a global daily cap. It uses real archives from the latest 5 completed trading sessions (up to 20 daily K-line bars is the explicit exception), paused on trading days from 09:15–10:30 China time. For 429, wait for the quota or pause to reset. If the live Manifest reports `guest.enabled=false`, try later or register. See scope below.
+
+### Registered Mode (optional)
+
+For real-time data, personal plans, advanced research and higher quotas, [register for free](https://alphaloom.yhspark.cn/register), then use a key under your plan's entitlements.
+
+Add the remote MCP server to your client and replace `al_xxx` with your key:
+
+```json
+{
+  "mcpServers": {
+    "alphaloom": {
+      "type": "http",
+      "url": "https://alphaloom.yhspark.cn/api/mcp",
+      "headers": {
+        "Authorization": "Bearer al_xxx"
+      }
+    }
+  }
+}
+```
+
+For Claude Code, install the same five skills and MCP configuration as a self-hosted plugin:
+
+```bash
+claude plugin marketplace add KowL/alphaloom-skill
+claude plugin install alphaloom@alphaloom-skill
+```
+
+> [!IMPORTANT]
+> The free API tier has technical limits of **50 requests/day** and **30 RPM**, and service is paused on trading days from **09:15–10:30**. For HTTP **401**, verify that `ALPHALOOM_API_KEY` is set, the `Authorization: Bearer` header is passed, and the key is active. For HTTP **429**, check the daily quota, request rate, and morning pause window before retrying.
+
+#### API Key Configuration
+
+The repository root [`.mcp.json`](.mcp.json) reads `Bearer ${ALPHALOOM_API_KEY}` so no key needs to be committed:
+
+```bash
+export ALPHALOOM_API_KEY="al_xxx"
+```
+
+- **Cursor:** install the plugin and it automatically loads [`.cursor-plugin/mcp.json`](.cursor-plugin/mcp.json), using `Bearer ${env:ALPHALOOM_API_KEY}`. Export the variable before launching Cursor. If your Cursor version does not interpolate environment variables in remote HTTP headers (a known Cursor header-interpolation issue), replace the `Authorization` value in your local config with `Bearer al_xxx` using your real key, matching the manual [`configs/mcp.json`](configs/mcp.json) setup; do not commit the edited key.
+- **Claude Code:** export the variable in the shell that starts `claude`, or configure the equivalent environment variable in your MCP client. Restart the client after changing it.
+- **Other clients:** copy the MCP JSON above into the client's remote HTTP server settings. Use its secret field where available; do not commit a real key to project JSON.
+
+## v2.1.0 Guest Mode and Permissions
 
 Guest needs no registration or API key. Inspect the Manifest from the same MCP endpoint; `guest.enabled=true` is required, then inspect live `tools/list` schemas. If the server has not enabled Guest, register at <https://alphaloom.yhspark.cn/register> for a key. The CLI automatically uses Guest when the key is absent. Configured keys retain the existing behavior; a failed credential never falls back.
 
@@ -60,52 +150,6 @@ python3 scripts/alphaloom_client.py --preset short-term-trader list --with-schem
 
 The CLI derives the manifest from the configured HTTPS endpoint, refuses redirects, and rejects private reads/writes unless explicitly enabled for a user-approved personal task. A tool can write account data even if its name sounds like analysis (e.g. auction expectation comparison).
 
-## 30-Second Quick Start
-
-Install the complete package, including `skills/`, `presets/`, and `scripts/`:
-
-```bash
-npx skills add kowl/alphaloom-skill
-```
-
-Add the remote MCP server to your client and replace `al_xxx` with your key:
-
-```json
-{
-  "mcpServers": {
-    "alphaloom": {
-      "type": "http",
-      "url": "https://alphaloom.yhspark.cn/api/mcp",
-      "headers": {
-        "Authorization": "Bearer al_xxx"
-      }
-    }
-  }
-}
-```
-
-For Claude Code, install the same five skills and MCP configuration as a self-hosted plugin:
-
-```bash
-claude plugin marketplace add KowL/alphaloom-skill
-claude plugin install alphaloom@alphaloom-skill
-```
-
-> [!IMPORTANT]
-> The free API tier has technical limits of **50 requests/day** and **30 RPM**, and service is paused on trading days from **09:15–10:30**. For HTTP **401**, verify that `ALPHALOOM_API_KEY` is set, the `Authorization: Bearer` header is passed, and the key is active. For HTTP **429**, check the daily quota, request rate, and morning pause window before retrying.
-
-### API Key Configuration
-
-The repository root [`.mcp.json`](.mcp.json) reads `Bearer ${ALPHALOOM_API_KEY}` so no key needs to be committed:
-
-```bash
-export ALPHALOOM_API_KEY="al_xxx"
-```
-
-- **Cursor:** install the plugin and it automatically loads [`.cursor-plugin/mcp.json`](.cursor-plugin/mcp.json), using `Bearer ${env:ALPHALOOM_API_KEY}`. Export the variable before launching Cursor. If your Cursor version does not interpolate environment variables in remote HTTP headers (a known Cursor header-interpolation issue), replace the `Authorization` value in your local config with `Bearer al_xxx` using your real key, matching the manual [`configs/mcp.json`](configs/mcp.json) setup; do not commit the edited key.
-- **Claude Code:** export the variable in the shell that starts `claude`, or configure the equivalent environment variable in your MCP client. Restart the client after changing it.
-- **Other clients:** copy the MCP JSON above into the client's remote HTTP server settings. Use its secret field where available; do not commit a real key to project JSON.
-
 ## Demo and Review Examples
 
 ![Multi-preset debate and conditional scenario demo](docs/assets/demo.gif)
@@ -127,7 +171,7 @@ export ALPHALOOM_API_KEY="al_xxx"
 ### Option A: Zero-Dependency Python Script (No MCP Client Required)
 
 ```bash
-export ALPHALOOM_API_KEY="al_xxx"
+# Guest: no key required; set ALPHALOOM_API_KEY only for registered mode.
 
 # Inspect public manifest metadata (no key required)
 python3 scripts/alphaloom_client.py manifest
@@ -143,7 +187,7 @@ python3 scripts/alphaloom_client.py call limit_up_ladder '{}'
 
 ### Option B: Connect via MCP Client (Cursor / Claude Desktop / Cherry Studio)
 
-Copy [`configs/mcp.json`](configs/mcp.json) into your client's MCP configuration and replace `YOUR_ALPHALOOM_API_KEY` with your `al_xxx` key. See [`presets/README.md`](presets/README.md) for 10-second mount guides across ChatGPT, Claude, Gemini, Cursor, Cherry Studio, and DSH Agent.
+Guest users copy [`configs/mcp-guest.json`](configs/mcp-guest.json) without Authorization. Registered users use [`configs/mcp.json`](configs/mcp.json) and replace `YOUR_ALPHALOOM_API_KEY` with their own key. See [`presets/README.md`](presets/README.md) for 10-second mount guides across ChatGPT, Claude, Gemini, Cursor, Cherry Studio, and DSH Agent.
 
 ### Build a Self-Contained ClawHub Package
 
