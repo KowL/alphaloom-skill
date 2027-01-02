@@ -77,7 +77,7 @@ Guest includes 13 read-only tools and four lightweight skills, with 20 requests/
 
 For real-time data, personal plans, advanced research and higher quotas, [register for free](https://alphaloom.yhspark.cn/register), then use a key under your plan's entitlements.
 
-Add the remote MCP server to your client and replace `al_xxx` with your key:
+Add the remote MCP server to your trusted client. The following uses a placeholder only; enter the actual key privately through the client secret setting (not into chat, agent commands or files tracked by Git):
 
 ```json
 {
@@ -108,12 +108,14 @@ claude plugin install alphaloom@alphaloom-skill
 The repository root [`.mcp.json`](.mcp.json) reads `Bearer ${ALPHALOOM_API_KEY}` so no key needs to be committed:
 
 ```bash
-export ALPHALOOM_API_KEY="al_xxx"
+# User sets ALPHALOOM_API_KEY privately in a trusted local secret store or client, not in chat or command text.
 ```
 
-- **Cursor:** install the plugin and it automatically loads [`.cursor-plugin/mcp.json`](.cursor-plugin/mcp.json), using `Bearer ${env:ALPHALOOM_API_KEY}`. Export the variable before launching Cursor. If your Cursor version does not interpolate environment variables in remote HTTP headers (a known Cursor header-interpolation issue), replace the `Authorization` value in your local config with `Bearer al_xxx` using your real key, matching the manual [`configs/mcp.json`](configs/mcp.json) setup; do not commit the edited key.
-- **Claude Code:** export the variable in the shell that starts `claude`, or configure the equivalent environment variable in your MCP client. Restart the client after changing it.
+- **Cursor:** install the plugin and it automatically loads [`.cursor-plugin/mcp.json`](.cursor-plugin/mcp.json), using `Bearer ${env:ALPHALOOM_API_KEY}`. Have the user set the variable privately before launching Cursor. If your Cursor version does not interpolate environment variables in remote HTTP headers (a known Cursor header-interpolation issue), configure the credential privately through a trusted local secret setting, using the header shape in the manual [`configs/mcp.json`](configs/mcp.json) setup; do not commit the edited key.
+- **Claude Code:** have the user set the variable privately before starting `claude`, or configure the equivalent environment variable in your MCP client. Restart the client after changing it.
 - **Other clients:** copy the MCP JSON above into the client's remote HTTP server settings. Use its secret field where available; do not commit a real key to project JSON.
+
+The bundled CLI sends registered credentials only to the two known official HTTPS `/api/mcp` endpoints; custom endpoints can be used without a key. Do not attach AlphaLoom account secrets to tests or other servers.
 
 ## v2.1.0 Guest Mode and Permissions
 
@@ -231,7 +233,7 @@ The builder copies and rewrites the umbrella skill, validates package-relative p
 | 11 | 著名交易员 | 米勒维尼风格 | [`presets/minervini.md`](presets/minervini.md) | [`presets/dsh/minervini.md`](presets/dsh/minervini.md) | 10 |
 | 12 | 著名交易员 | 达瓦斯风格 | [`presets/darvas.md`](presets/darvas.md) | [`presets/dsh/darvas.md`](presets/dsh/darvas.md) | 9 |
 
-> Note: All 12 presets use crisp, human-like review voices without repetitive per-message disclaimers or robotic opening refusals. The 6 famous-trader styles summarize public books, interviews, and widely circulated discussions only—never impersonating real individuals. **For group chats, pin the compliance notice once in your group announcement** (ready-to-copy text in [`presets/README.md`](presets/README.md)).
+> Note: All 12 presets use concise AI review styles. The 6 famous-trader styles summarize public books, interviews and discussions, not real individuals speaking. Preserve risk explanations, data limitations and necessary refusals in the response; a group announcement is supplementary only (see [`presets/README.md`](presets/README.md)).
 
 ---
 

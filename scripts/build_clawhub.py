@@ -26,7 +26,7 @@ RUNTIME_GUIDANCE = """## OpenClaw / Local Runtime
 In OpenClaw or another MCP-capable local environment, prefer the `alphaloom` MCP tools exposed by `https://alphaloom.yhspark.cn/api/mcp`. When no MCP client is available, use the bundled zero-dependency client as the fallback:
 
 ```bash
-# Optional: export ALPHALOOM_API_KEY="al_xxx" (registered mode).
+# Guest: no key. Registered: credential is set privately by the user in a trusted local secret store.
 python3 ./scripts/alphaloom_client.py manifest
 python3 ./scripts/alphaloom_client.py list --with-schema
 python3 ./scripts/alphaloom_client.py call market_overview '{}'

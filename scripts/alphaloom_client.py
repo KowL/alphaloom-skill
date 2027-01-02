@@ -8,10 +8,10 @@ AlphaLoom 远程 Streamable HTTP MCP 零依赖直连客户端。
 
 环境变量：
   ALPHALOOM_API_KEY   可选；未设置时使用已上线的 Guest 只读能力，格式如 al_xxx
-  ALPHALOOM_MCP_URL   可选，默认 https://alphaloom.yhspark.cn/api/mcp
+  ALPHALOOM_MCP_URL   可选，默认 https://alphaloom.yhspark.cn/api/mcp；自定义地址仅限无 Key。
 
 示例：
-  export ALPHALOOM_API_KEY="al_xxx"
+  # Guest 不设置 Key；注册模式由用户本人在受信任的本地秘密设置提前配置。
   python3 scripts/alphaloom_client.py manifest
   python3 scripts/alphaloom_client.py list
   python3 scripts/alphaloom_client.py call market_overview '{}'
@@ -33,6 +33,9 @@ from typing import Any, Dict, List, Optional, Tuple
 
 DEFAULT_MCP_URL = "https://alphaloom.yhspark.cn/api/mcp"
 DEFAULT_MANIFEST_URL = "https://alphaloom.yhspark.cn/api/mcp/manifest"
+# The bundled client may discover arbitrary HTTPS manifests with no credential,
+# but AlphaLoom account credentials must never be forwarded to another origin.
+TRUSTED_KEY_HOSTS = frozenset({"alphaloom.yhspark.cn", "www.alphaloomlab.com"})
 USER_AGENT = "alphaloom-skill-client/2.1.0 (Python-urllib)"
 PROFILES = ("all", "intraday", "review", "lite")
 PRIVATE_TOOLS = {"watchlist_list", "next_day_plan_list", "auction_expectation_diff"}
@@ -74,6 +77,29 @@ def _endpoint_url(value: str, profile: Optional[str] = None, *, manifest: bool =
             raise ValueError("无效的 profile 参数。")
         query = [(k, v) for k, v in query if k != "profile"] + [("profile", profile)]
     return urllib.parse.urlunsplit(parsed._replace(path=path, query=urllib.parse.urlencode(query)))
+
+
+def _require_trusted_key_endpoint(endpoint: str, key: str) -> None:
+    if not key:
+        return
+    parsed = urllib.parse.urlsplit(endpoint)
+    if (parsed.scheme != "https" or parsed.hostname not in TRUSTED_KEY_HOSTS
+            or parsed.port not in (None, 443) or parsed.path != "/api/mcp"
+            or any(k != "profile" for k, _ in urllib.parse.parse_qsl(parsed.query, keep_blank_values=True))):
+        raise ValueError("注册账户密钥仅发送到已知官方 HTTPS MCP 端点；自定义端点请移除 Key 或由用户确认并独立配置。")
+
+
+def _redact_key(value: Any, key: str) -> Any:
+    """Hide the configured credential if an upstream response echoes it."""
+    if not key:
+        return value
+    if isinstance(value, str):
+        return value.replace(key, "[redacted]")
+    if isinstance(value, list):
+        return [_redact_key(item, key) for item in value]
+    if isinstance(value, dict):
+        return {_redact_key(k, key): _redact_key(v, key) for k, v in value.items()}
+    return value
 
 
 def _workflow_catalog() -> Dict[str, Dict[str, Any]]:
@@ -232,6 +258,7 @@ def mcp_rpc(
     """向远程 Streamable HTTP MCP 端点发送单次 JSON-RPC POST 请求。"""
     mcp_url = _endpoint_url(mcp_url)
     key = api_key if api_key is not None else _get_api_key()
+    _require_trusted_key_endpoint(mcp_url, key)
     payload: Dict[str, Any] = {
         "jsonrpc": "2.0",
         "id": request_id,
@@ -257,13 +284,19 @@ def mcp_rpc(
             raw = resp.read().decode("utf-8", errors="replace")
     except urllib.error.HTTPError as exc:
         err_body = exc.read().decode("utf-8", errors="replace") if exc.fp else ""
-        raise RuntimeError(_format_http_error(exc.code, err_body)) from exc
+        raise RuntimeError(_redact_key(_format_http_error(exc.code, _redact_key(err_body, key)), key)) from None
     except urllib.error.URLError as exc:
-        raise RuntimeError(f"网络连接失败：{exc.reason}。请检查本机网络与 {mcp_url} 可达性。") from exc
+        raise RuntimeError(_redact_key(f"网络连接失败：{exc.reason}。请检查本机网络与 {mcp_url} 可达性。", key)) from None
     except TimeoutError as exc:
         raise RuntimeError(f"请求超时（>{timeout}s），请稍后重试或适当增大 --timeout。") from exc
 
-    parsed = _parse_sse_or_json(raw, content_type)
+    try:
+        parsed = _redact_key(_parse_sse_or_json(raw, content_type), key)
+    except ValueError:
+        if key:
+            # Parser diagnostics can include a truncated upstream body (partial key).
+            raise ValueError("已认证 MCP 响应格式无法解析；请检查服务状态。") from None
+        raise
     if "error" in parsed and parsed["error"] is not None:
         err = parsed["error"]
         if isinstance(err, dict):
@@ -430,7 +463,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--url",
         default=os.environ.get("ALPHALOOM_MCP_URL", DEFAULT_MCP_URL),
-        help=f"MCP 端点地址（默认：{DEFAULT_MCP_URL}）",
+        help=f"MCP 端点地址（默认：{DEFAULT_MCP_URL}；注册账户 Key 仅发送到官方端点）",
     )
     parser.add_argument(
         "--timeout",
