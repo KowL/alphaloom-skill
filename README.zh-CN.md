@@ -71,6 +71,8 @@ python3 scripts/alphaloom_client.py call market_overview '{}'
 
 游客开放 13 个只读工具、4 个轻量 Skill；每天 20 次/IP、每分钟 6 次，另有全局限额。只访问最近 5 个已收盘交易日的真实归档（最多 20 根日K为例外），交易日 09:15–10:30 暂停。若返回 429 请等额度或暂停窗口恢复；若服务端 Manifest 的 `guest.enabled` 为 false，请稍后重试或注册。详见下方权限说明。
 
+[查看完整免 Key MCP 实战教程](docs/guest-quickstart.zh-CN.md)，包含可复现的 JSON-RPC 请求及真实历史响应。
+
 ### 注册账户完整模式（可选）
 
 若需要实时行情、个人计划、完整研究及更高额度，可[免费注册](https://alphaloom.yhspark.cn/register)，再按会员权益使用 API Key。

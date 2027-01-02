@@ -71,6 +71,8 @@ Verified historical example (2026-12-31, post-close archive): 80 limit-ups, 16 l
 
 Guest includes 13 read-only tools and four lightweight skills, with 20 requests/day/IP, 6/minute and a global daily cap. It uses real archives from the latest 5 completed trading sessions (up to 20 daily K-line bars is the explicit exception), paused on trading days from 09:15–10:30 China time. For 429, wait for the quota or pause to reset. If the live Manifest reports `guest.enabled=false`, try later or register. See scope below.
 
+[Read the reproducible no-key MCP tutorial (Chinese)](docs/guest-quickstart.zh-CN.md), including a direct JSON-RPC request and a verified historical response.
+
 ### Registered Mode (optional)
 
 For real-time data, personal plans, advanced research and higher quotas, [register for free](https://alphaloom.yhspark.cn/register), then use a key under your plan's entitlements.
