@@ -41,11 +41,11 @@ curl -fsS 'https://alphaloom.yhspark.cn/api/mcp' \
 curl -fsS 'https://alphaloom.yhspark.cn/api/mcp' \
   -H 'Content-Type: application/json' \
   -H 'Accept: application/json, text/event-stream' \
-  --data '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"market_overview","arguments":{"date":"2026-12-31"}}}' \
+  --data '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"market_overview","arguments":{}}}' \
   -o overview.json
 ```
 
-这是一份固定历史样本，超过游客归档窗口后不能继续照搬这个日期；可改为最近已收盘交易日。HTTP 成功不代表业务成功，还要检查 JSON-RPC error、result.isError、返回数据日期。
+不指定 date 时，服务端选择最新符合游客窗口的已收盘交易日；若当天归档尚未就绪，会明确返回不可用，而不会回退到实时行情或自动改用其他日期。下方是 2026-12-31 的真实历史响应样例，实际运行时日期和数字会更新。HTTP 成功不代表业务成功，还要检查 JSON-RPC error、result.isError、返回数据日期。
 
 本次实际响应在 `result.content[0].text` 内包含 JSON。以下是提取的字段，不是完整返回，也不是模拟行情：
 
