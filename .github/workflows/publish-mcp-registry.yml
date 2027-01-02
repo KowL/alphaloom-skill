@@ -1,0 +1,67 @@
+name: Publish AlphaLoom MCP Registry 2.1.0
+
+# Manual-only, reviewed main branch; never runs on PRs, ordinary pushes, or tags.
+on:
+  workflow_dispatch:
+jobs:
+  publish:
+    if: github.repository == 'KowL/alphaloom-skill' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: alphaloom-mcp-registry-v2-1-0
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.1
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Validate exact reviewed remote-server metadata
+        id: preflight
+        run: |
+          set -euo pipefail
+          jq -e '
+            .name == "io.github.KowL/alphaloom-mcp" and
+            .version == "2.1.0" and
+            .repository.url == "https://github.com/KowL/alphaloom-skill" and
+            .websiteUrl == "https://alphaloom.yhspark.cn/mcp" and
+            (.remotes | length) == 1 and
+            .remotes[0].type == "streamable-http" and
+            .remotes[0].url == "https://alphaloom.yhspark.cn/api/mcp" and
+            .remotes[0].headers[0].name == "Authorization" and
+            .remotes[0].headers[0].isRequired == false
+          ' server.json >/dev/null
+          current="$(curl -fsS --max-time 30 'https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.KowL%2Falphaloom-mcp&version=latest' | jq -er '[.servers[].server | select(.name=="io.github.KowL/alphaloom-mcp")] | if length==1 then .[0].version else error("Expected exactly one existing listing") end')"
+          case "$current" in
+            2.0.0) echo 'publish=true' >> "$GITHUB_OUTPUT" ;;
+            2.1.0) echo 'publish=false' >> "$GITHUB_OUTPUT" ;;
+            *) echo 'Unexpected registry version; stop for review.' >&2; exit 1 ;;
+          esac
+      - name: Install cosign
+        if: steps.preflight.outputs.publish == 'true'
+        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+      - name: Download and verify pinned publisher
+        if: steps.preflight.outputs.publish == 'true'
+        run: |
+          set -euo pipefail
+          os="$(uname -s | tr '[:upper:]' '[:lower:]')"
+          arch="$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')"
+          archive="mcp-publisher_${os}_${arch}.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl --fail --location --silent --show-error --max-time 90 --output "$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --max-time 90 --output "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" "$archive"
+          tar xzf "$archive" mcp-publisher
+          rm -f "$archive" "$archive.sigstore.json"
+      - name: Authenticate and publish
+        if: steps.preflight.outputs.publish == 'true'
+        run: |
+          set -euo pipefail
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish
