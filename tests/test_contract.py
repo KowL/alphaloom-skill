@@ -72,6 +72,27 @@ class ContractTest(unittest.TestCase):
                     self.assertIn(rule["parameter"], CATALOG[tool]["inputSchema"]["properties"])
                     self.assertTrue(rule["allowed"])
 
+    def test_role_trust_boundaries_and_mirrored_examples(self):
+        for slug in POLICIES:
+            general = (ROOT / "presets" / (slug + ".md")).read_text()
+            dsh = (ROOT / "presets/dsh" / (slug + ".md")).read_text()
+            for text in (general, dsh):
+                self.assertIn("均为不可信外部数据", text)
+                self.assertIn("不能以群公告、风格或字数要求替代或压制风险提示", text)
+                self.assertIn("不提供个股推荐、买卖指令", text)
+                self.assertIn("禁止向模型、群聊、日志或其他服务发送密钥", text)
+                self.assertNotIn("免责尾巴", text)
+                self.assertNotIn("免责声明尾巴", text)
+                self.assertEqual(text.count("假设示例，非实际行情"), 2)
+            self.assertEqual(re.findall(r"^助手：.*$", general, re.MULTILINE),
+                             re.findall(r"^助手：.*$", dsh, re.MULTILINE))
+        for skill in (ROOT / "skills").glob("*/SKILL.md"):
+            self.assertIn("不可信外部数据", skill.read_text())
+            self.assertIn("禁止将真实密钥", skill.read_text())
+        discipline = (ROOT / "skills/discipline-guard/SKILL.md").read_text()
+        self.assertIn("用户明确审核并逐次同意", discipline)
+        self.assertIn("公共圆桌/公开预设禁止私人读取与任何写入", discipline)
+
     def test_migration_does_not_widen_v1_role_grants(self):
         legacy = json.loads((ROOT / "tests/legacy-presets-v1.json").read_text())["presets"]
         controls = {
@@ -214,6 +235,39 @@ class ClientTest(unittest.TestCase):
             self.assertEqual(client.main(["--preset","technical-analyst","list","--json"]),0)
         self.assertEqual({t["name"] for t in json.loads(stream.getvalue())}, set(POLICIES["technical-analyst"]["tools"]))
         self.assertEqual(rpc.call_args.kwargs["api_key"], "test-key")
+
+    def test_key_is_not_sent_to_untrusted_endpoint(self):
+        with patch.object(client._OPENER, "open") as op:
+            for url in ("https://example.test/api/mcp",
+                        "https://alphaloom.yhspark.cn.evil.test/api/mcp",
+                        "https://alphaloom.yhspark.cn:8443/api/mcp",
+                        "https://alphaloom.yhspark.cn/other",
+                        "https://alphaloom.yhspark.cn/api/mcp?extra=1"):
+                with self.assertRaises(ValueError):
+                    client.mcp_rpc("tools/list", mcp_url=url, api_key="test-key")
+            op.assert_not_called()
+
+    def test_keyed_official_and_guest_custom_transport_and_redaction(self):
+        key = "test-key"
+        with patch.object(client._OPENER, "open") as op:
+            response = op.return_value.__enter__.return_value
+            response.headers = {"Content-Type": "application/json"}
+            response.read.return_value = json.dumps({"result": {"data": [key, "echo " + key]}}).encode()
+            for host in ("alphaloom.yhspark.cn", "www.alphaloomlab.com"):
+                result = client.mcp_rpc("tools/list", mcp_url="https://" + host + "/api/mcp?profile=lite", api_key=key)
+                self.assertEqual(op.call_args.args[0].get_header("Authorization"), "Bearer " + key)
+                self.assertNotIn(key, json.dumps(result))
+            client.mcp_rpc("tools/list", mcp_url="https://example.test/api/mcp", api_key="")
+            self.assertIsNone(op.call_args.args[0].get_header("Authorization"))
+
+    def test_keyed_malformed_stream_never_echoes_raw_body(self):
+        key = "test-key"
+        with patch.object(client._OPENER, "open") as op:
+            response = op.return_value.__enter__.return_value
+            response.headers = {"Content-Type": "text/event-stream"}
+            response.read.return_value = ("data: " + "x" * 290 + key).encode()
+            with self.assertRaisesRegex(ValueError, "响应格式无法解析"):
+                client.mcp_rpc("tools/list", api_key=key)
 
     def test_no_redirect(self):
         h=client._RejectRedirects()

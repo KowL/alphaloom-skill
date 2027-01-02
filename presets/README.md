@@ -21,20 +21,20 @@
 
 ### 2. Cursor / Windsurf / Claude Code
 
-1. 按 `configs/mcp.json` 配好 AlphaLoom 远程 Streamable HTTP MCP 并填入真实 `al_xxx` API Key。
+1. 按 `configs/mcp.json` 配好 AlphaLoom 远程 Streamable HTTP MCP ；Guest 用无鉴权配置，注册模式由用户在受信任客户端的密钥设置中配置，不把真实 Key 输入聊天、指令或日志。
 2. 将需要的 `presets/<slug>.md` 中 `System Prompt` 写入 `.cursor/rules/`、`CLAUDE.md` 或当前会话上下文。
 3. 按模块复用流程时，可同时加载 `skills/<skill-name>/SKILL.md`。
 
 ### 3. Cherry Studio / LobeChat
 
-1. 在设置 → MCP 服务中添加 `https://alphaloom.yhspark.cn/api/mcp`（Streamable HTTP，请求头 `Authorization: Bearer al_xxx`）。
+1. 在设置 → MCP 服务中添加 `https://alphaloom.yhspark.cn/api/mcp`（Streamable HTTP；Guest 不带 Authorization；注册模式由用户本人在本地秘密设置填写认证）。
 2. 新建助手，粘贴对应 `System Prompt` 保存即可。
 
 ### 4. DSH Agent 预设模式（推荐群聊场景）
 
 1. 直接导入 `presets/dsh/<slug>.md`。
 2. 宿主 Agent 解析 YAML frontmatter 中的 `tool_whitelist`，同时强制执行 `../configs/preset-permissions-v2.json` 的模式授权，并加载正文 `System Prompt`。Profile 仅筛选发现清单，不是权限控制。不得挂载未过滤的通用客户端；公开角色禁止个人计划、自选股、交割单与任何写入副作用。
-3. **群聊体验建议**：所有预设已去除“每条消息结尾贴免责声明尾巴”和“生硬开场拒答”；请将下方集中合规说明**放在群公告里置顶一次即可**，让 Bot 在群内像真人一样利落复盘。
+3. **群聊体验建议**：回复可简洁自然，但必要风险说明、拒绝越界请求、数据缺失提示必须保留在实际回复中。群公告仅作补充，不替代每次必要的安全提醒。
 
 ## 12 个预设一览表
 

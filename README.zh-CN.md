@@ -77,7 +77,7 @@ python3 scripts/alphaloom_client.py call market_overview '{}'
 
 若需要实时行情、个人计划、完整研究及更高额度，可[免费注册](https://alphaloom.yhspark.cn/register)，再按会员权益使用 API Key。
 
-在客户端中添加远程 MCP 配置，并将 `al_xxx` 替换为你的密钥：
+在受信任客户端中添加远程 MCP 配置。以下仅展示占位符；真实 Key 由用户本人通过客户端密钥设置私下填写，禁止写入聊天、Agent 命令或 Git 跟踪文件：
 
 ```json
 {
@@ -108,12 +108,14 @@ claude plugin install alphaloom@alphaloom-skill
 仓库根目录 [`.mcp.json`](.mcp.json) 使用 `Bearer ${ALPHALOOM_API_KEY}` 占位，无需将密钥提交到 Git：
 
 ```bash
-export ALPHALOOM_API_KEY="al_xxx"
+# ALPHALOOM_API_KEY 由用户本人通过受信本地秘密设置配置，不在聊天或命令文本中填写真实 Key。
 ```
 
-- **Cursor**：安装插件后会自动读取 [`.cursor-plugin/mcp.json`](.cursor-plugin/mcp.json)，使用 `Bearer ${env:ALPHALOOM_API_KEY}`；请先导出环境变量再启动 Cursor。若当前 Cursor 版本对远程 HTTP headers 的 `${env:ALPHALOOM_API_KEY}` 插值未生效（官方论坛有已知的 header 插值问题），可在本地配置中将 `Authorization` 值直接替换为使用真实密钥的 `Bearer al_xxx`，与 [`configs/mcp.json`](configs/mcp.json) 手动配置方式一致；修改后的真实密钥不要提交到 Git。
-- **Claude Code**：在启动 `claude` 的终端中导出该变量，或在 MCP 客户端中配置同名环境变量；修改后重启客户端。
+- **Cursor**：安装插件后会自动读取 [`.cursor-plugin/mcp.json`](.cursor-plugin/mcp.json)，使用 `Bearer ${env:ALPHALOOM_API_KEY}`；请由用户先通过受信本地秘密设置配置环境变量再启动 Cursor。若当前 Cursor 版本对远程 HTTP headers 的 `${env:ALPHALOOM_API_KEY}` 插值未生效（官方论坛有已知的 header 插值问题），仅在用户自己操作的受信本地秘密设置中配置凭据，请求头结构参照 [`configs/mcp.json`](configs/mcp.json) 手动配置方式一致；修改后的真实密钥不要提交到 Git。
+- **Claude Code**：由用户在启动 `claude` 前通过受信本地秘密设置配置该变量，或在 MCP 客户端中配置同名环境变量；修改后重启客户端。
 - **其他客户端**：将上述 MCP JSON 填入远程 HTTP 服务配置。客户端提供密钥输入框时优先使用，不要把真实密钥提交到项目 JSON。
+
+内置 CLI 仅向两个已知官方 HTTPS `/api/mcp` 地址发送注册账户凭据；自定义地址只允许无 Key 调用。不要将 AlphaLoom 注册账户凭据用于测试服务或其他服务器。
 
 ## v2.1.0 Guest 无 Key 模式与权限
 
@@ -230,7 +232,7 @@ python3 scripts/build_clawhub.py --out /tmp/clawhub-selftest
 | 11 | 著名交易员 | 米勒维尼风格 | [`presets/minervini.md`](presets/minervini.md) | [`presets/dsh/minervini.md`](presets/dsh/minervini.md) | 10 |
 | 12 | 著名交易员 | 达瓦斯风格 | [`presets/darvas.md`](presets/darvas.md) | [`presets/dsh/darvas.md`](presets/dsh/darvas.md) | 9 |
 
-> 说明：12 套预设均为拟人化复盘风格（不含“每条消息贴免责尾巴”和生硬拒答）；6 位著名交易员风格方法论整理自公开著作、访谈与流传语录，不代表本人、不构成投资建议。**群聊使用建议将合规声明统一置于群公告一次即可**（可直接复制文本见 [`presets/README.md`](presets/README.md)）。
+> 说明：12 套预设均为简洁 AI 复盘风格；6 位著名交易员风格整理自公开著作、访谈与讨论，不代表本人。实际回复保留必要风险说明、数据缺口与越界拒绝；群公告仅作补充（见 [`presets/README.md`](presets/README.md)）。
 
 ---
 
