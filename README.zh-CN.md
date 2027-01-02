@@ -23,7 +23,99 @@
 
 ---
 
-## v2.1.0 Guest 无 Key 模式（需服务端上线）
+## 30 秒快速开始：免注册、免 Key
+
+### 1. 安装 Skill（可选）
+
+```bash
+npx skills add kowl/alphaloom-skill
+```
+
+Skill 提供复盘指令和工作流；安装 Skill 不等于已连接 MCP。如果你的 AI 客户端原生支持 MCP，也可以直接进行下一步。
+
+### 2. 连接游客 MCP（无需账号）
+
+复制 [configs/mcp-guest.json](configs/mcp-guest.json)，客户端的远程 HTTP / Streamable HTTP 类型名称以该客户端为准。**不要传 Authorization 请求头（包括空 Bearer 或占位符）。**
+
+```json
+{
+  "mcpServers": {
+    "alphaloom": {
+      "type": "streamable-http",
+      "url": "https://alphaloom.yhspark.cn/api/mcp"
+    }
+  }
+}
+```
+
+Codex CLI 可直接执行：
+
+```bash
+codex mcp add alphaloom --url https://alphaloom.yhspark.cn/api/mcp
+```
+
+### 3. 第一次真实调用
+
+接入后对 AI 说：
+
+> 用织盘查询最近一个已收盘交易日的市场概览，标注交易日期，仅列出涨停家数、跌停家数和封板率。缺少数据就说明，不做预测。
+
+或在下载的本仓库根目录直接运行：
+
+```bash
+unset ALPHALOOM_API_KEY
+python3 scripts/alphaloom_client.py call market_overview '{}'
+```
+
+一次实际验收示例（2026-12-31，盘后归档）：涨停 80 家、跌停 16 家、封板率 81.63%。真实返回随归档日期变化；不要把示例当作当前行情。
+
+游客开放 13 个只读工具、4 个轻量 Skill；每天 20 次/IP、每分钟 6 次，另有全局限额。只访问最近 5 个已收盘交易日的真实归档（最多 20 根日K为例外），交易日 09:15–10:30 暂停。若返回 429 请等额度或暂停窗口恢复；若服务端 Manifest 的 `guest.enabled` 为 false，请稍后重试或注册。详见下方权限说明。
+
+[查看完整免 Key MCP 实战教程](docs/guest-quickstart.zh-CN.md)，包含可复现的 JSON-RPC 请求及真实历史响应。
+
+### 注册账户完整模式（可选）
+
+若需要实时行情、个人计划、完整研究及更高额度，可[免费注册](https://alphaloom.yhspark.cn/register)，再按会员权益使用 API Key。
+
+在客户端中添加远程 MCP 配置，并将 `al_xxx` 替换为你的密钥：
+
+```json
+{
+  "mcpServers": {
+    "alphaloom": {
+      "type": "http",
+      "url": "https://alphaloom.yhspark.cn/api/mcp",
+      "headers": {
+        "Authorization": "Bearer al_xxx"
+      }
+    }
+  }
+}
+```
+
+Claude Code 也可通过自托管插件一次安装相同的 5 个 Skill 与 MCP 配置：
+
+```bash
+claude plugin marketplace add KowL/alphaloom-skill
+claude plugin install alphaloom@alphaloom-skill
+```
+
+> [!IMPORTANT]
+> 免费体验版 API 的技术限流参数为 **50 次/日、30 RPM**，并在**交易日 09:15–10:30 暂停服务**。遇到 HTTP **401**，请检查 `ALPHALOOM_API_KEY` 是否已设置、`Authorization: Bearer` 请求头是否传入，以及密钥是否有效；遇到 HTTP **429**，请检查每日额度、请求频率与早盘暂停窗口，再于额度恢复或暂停结束后重试。
+
+#### API Key 环境变量配置
+
+仓库根目录 [`.mcp.json`](.mcp.json) 使用 `Bearer ${ALPHALOOM_API_KEY}` 占位，无需将密钥提交到 Git：
+
+```bash
+export ALPHALOOM_API_KEY="al_xxx"
+```
+
+- **Cursor**：安装插件后会自动读取 [`.cursor-plugin/mcp.json`](.cursor-plugin/mcp.json)，使用 `Bearer ${env:ALPHALOOM_API_KEY}`；请先导出环境变量再启动 Cursor。若当前 Cursor 版本对远程 HTTP headers 的 `${env:ALPHALOOM_API_KEY}` 插值未生效（官方论坛有已知的 header 插值问题），可在本地配置中将 `Authorization` 值直接替换为使用真实密钥的 `Bearer al_xxx`，与 [`configs/mcp.json`](configs/mcp.json) 手动配置方式一致；修改后的真实密钥不要提交到 Git。
+- **Claude Code**：在启动 `claude` 的终端中导出该变量，或在 MCP 客户端中配置同名环境变量；修改后重启客户端。
+- **其他客户端**：将上述 MCP JSON 填入远程 HTTP 服务配置。客户端提供密钥输入框时优先使用，不要把真实密钥提交到项目 JSON。
+
+## v2.1.0 Guest 无 Key 模式与权限
 
 Guest 不用注册、不用 Key；需先读取同一 MCP 端点的 Manifest，确认 `guest.enabled=true`，然后用 `tools/list` 核对实际工具和 Schema。若服务尚未开放，访问 https://alphaloom.yhspark.cn/register 注册后申请 Key；不能用其他来源的公用 Key 替代。未配置 Key 时直连客户端自动进入 Guest，已有 Key 时保持原有模式，鉴权失败不会降级。
 
@@ -59,52 +151,6 @@ python3 scripts/alphaloom_client.py --preset short-term-trader list --with-schem
 
 直连客户端由配置的 HTTPS 地址派生 manifest，拒绝重定向，私人读/写默认拒绝；用户对此次任务明确授权后才能用相应参数放行。竞价预期差等名称看似分析的工具也可能写入账户数据，禁止在公开圆桌使用。
 
-## 30 秒快速开始
-
-一条命令安装完整包，会将 `skills/`、`presets/`、`scripts/` 一起安装到本地：
-
-```bash
-npx skills add kowl/alphaloom-skill
-```
-
-在客户端中添加远程 MCP 配置，并将 `al_xxx` 替换为你的密钥：
-
-```json
-{
-  "mcpServers": {
-    "alphaloom": {
-      "type": "http",
-      "url": "https://alphaloom.yhspark.cn/api/mcp",
-      "headers": {
-        "Authorization": "Bearer al_xxx"
-      }
-    }
-  }
-}
-```
-
-Claude Code 也可通过自托管插件一次安装相同的 5 个 Skill 与 MCP 配置：
-
-```bash
-claude plugin marketplace add KowL/alphaloom-skill
-claude plugin install alphaloom@alphaloom-skill
-```
-
-> [!IMPORTANT]
-> 免费体验版 API 的技术限流参数为 **50 次/日、30 RPM**，并在**交易日 09:15–10:30 暂停服务**。遇到 HTTP **401**，请检查 `ALPHALOOM_API_KEY` 是否已设置、`Authorization: Bearer` 请求头是否传入，以及密钥是否有效；遇到 HTTP **429**，请检查每日额度、请求频率与早盘暂停窗口，再于额度恢复或暂停结束后重试。
-
-### API Key 环境变量配置
-
-仓库根目录 [`.mcp.json`](.mcp.json) 使用 `Bearer ${ALPHALOOM_API_KEY}` 占位，无需将密钥提交到 Git：
-
-```bash
-export ALPHALOOM_API_KEY="al_xxx"
-```
-
-- **Cursor**：安装插件后会自动读取 [`.cursor-plugin/mcp.json`](.cursor-plugin/mcp.json)，使用 `Bearer ${env:ALPHALOOM_API_KEY}`；请先导出环境变量再启动 Cursor。若当前 Cursor 版本对远程 HTTP headers 的 `${env:ALPHALOOM_API_KEY}` 插值未生效（官方论坛有已知的 header 插值问题），可在本地配置中将 `Authorization` 值直接替换为使用真实密钥的 `Bearer al_xxx`，与 [`configs/mcp.json`](configs/mcp.json) 手动配置方式一致；修改后的真实密钥不要提交到 Git。
-- **Claude Code**：在启动 `claude` 的终端中导出该变量，或在 MCP 客户端中配置同名环境变量；修改后重启客户端。
-- **其他客户端**：将上述 MCP JSON 填入远程 HTTP 服务配置。客户端提供密钥输入框时优先使用，不要把真实密钥提交到项目 JSON。
-
 ## 演示与复盘样例
 
 ![多预设群聊与条件剧本演示](docs/assets/demo.gif)
@@ -126,7 +172,7 @@ export ALPHALOOM_API_KEY="al_xxx"
 ### 方式一：纯 Python 脚本直连接口（无需客户端支持 MCP）
 
 ```bash
-export ALPHALOOM_API_KEY="al_xxx"
+# 游客：无需 Key；完整模式才设置 ALPHALOOM_API_KEY。
 
 # 查看公开 Manifest（免 Key）
 python3 scripts/alphaloom_client.py manifest
@@ -142,7 +188,7 @@ python3 scripts/alphaloom_client.py call limit_up_ladder '{}'
 
 ### 方式二：接入 MCP 客户端（Cursor / Claude Desktop / Cherry Studio 等）
 
-复制 [`configs/mcp.json`](configs/mcp.json) 到客户端 MCP 配置，将 `YOUR_ALPHALOOM_API_KEY` 替换为你的 `al_xxx` 密钥即可。各类客户端与 DSH Agent 的 10 秒预设挂载方法详见 [`presets/README.md`](presets/README.md)。
+游客直接复制 [`configs/mcp-guest.json`](configs/mcp-guest.json)（无 Authorization）。注册账户才使用 [`configs/mcp.json`](configs/mcp.json)，将 `YOUR_ALPHALOOM_API_KEY` 替换为自己的密钥。各类客户端与 DSH Agent 的 10 秒预设挂载方法详见 [`presets/README.md`](presets/README.md)。
 
 ### 构建自包含 ClawHub 包
 
